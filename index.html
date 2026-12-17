@@ -66,11 +66,12 @@
     <div class="stage__grid" aria-hidden="true"></div>
 
     <div class="stage__inner">
-      <p class="slate" aria-hidden="true">
+      <p class="slate">
         <span class="slate__rec">Reel 2026</span>
-        <span data-timecode>00:00:00:00</span>
+        <span aria-hidden="true" data-timecode>00:00:00:00</span>
         <span class="slate__beauty">Beauty</span>
         <span class="slate__tech">Viewport · wireframe</span>
+        <button class="slate__gel" type="button" data-gel aria-label="Swap the gel on the key light"></button>
       </p>
       <h1 class="hero__title" id="hero-title">
         <span class="hero__name" data-name></span>
@@ -87,7 +88,7 @@
     <div class="gizmo" aria-hidden="true" data-gizmo>
       <span class="gizmo__label" data-gizmo-label>key_light1</span>
     </div>
-    <p class="stage__hint" aria-hidden="true" data-hint>You are holding the key light. Move it.</p>
+    <p class="stage__hint" aria-hidden="true" data-hint>You are holding the key light. Move it. Click to swap the gel.</p>
   </section>
 
   <section class="intro" aria-label="Summary">
@@ -119,6 +120,7 @@
   </div>
 
   <section class="work" id="work" aria-labelledby="work-title">
+    <p class="kicker" aria-hidden="true">Shot list · <span data-shot-count></span> shots</p>
     <h2 class="t-heading work__title" id="work-title">Work</h2>
     <div class="projects" data-projects></div>
   </section>
@@ -148,6 +150,7 @@
   <section class="contact" id="contact" aria-labelledby="contact-title">
     <div class="contact__inner">
       <div class="contact__info">
+        <p class="kicker kicker--ink" aria-hidden="true">Call sheet</p>
         <h2 class="contact__title" id="contact-title">Contact</h2>
         <p class="contact__text" data-contact-text></p>
         <a class="contact__email" data-email><i class="fa-solid fa-envelope" aria-hidden="true"></i><span data-email-text></span></a>

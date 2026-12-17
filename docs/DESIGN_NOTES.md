@@ -9,6 +9,12 @@ Nikita is a lighting artist, so the visitor holds the key light.
   it and makes the name cast a long stepped shadow away from it. With no mouse (touch, or idle
   for 5 s) the light drifts over the stage on its own. A slate above the name shows the reel's
   live timecode.
+- **Gels:** clicking the stage (or the gel chip in the slate) swaps the light's gel: 3200 K
+  tungsten, 5600 K daylight, 8000 K moonlight, magenta. The lamp blinks as the gel changes, and
+  with sound on a soft relay click plays.
+- **Follow spot:** in the beauty view the shot crossing the middle of the screen is fully lit and
+  the others sit in shadow until they reach it or are hovered.
+- **Set language:** "Shot list" over Work, "Call sheet" over Contact, "That's a wrap" marquee.
 - **Light probe:** the ball in the Technical Overview button is a grey ball lit by the same
   light, so it turns as the pointer moves anywhere on the page. In Technical Overview it reads
   out as a normal map.

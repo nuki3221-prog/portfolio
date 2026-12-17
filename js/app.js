@@ -282,11 +282,64 @@
   const ball = $('.toggle__ball');
   const ballCtx = ball.getContext('2d');
 
+  // Gels for the key light. Click the stage (or the gel chip in the slate) to swap.
+  const gels = [
+    { k: 3200, name: 'Tungsten', rgb: [255, 140, 60], hi: [255, 246, 232] },
+    { k: 5600, name: 'Daylight', rgb: [255, 224, 186], hi: [255, 252, 248] },
+    { k: 8000, name: 'Moonlight', rgb: [110, 160, 255], hi: [232, 240, 255] },
+    { k: 0, name: 'Magenta gel', rgb: [255, 60, 170], hi: [255, 232, 246] },
+  ];
+  let gel = 0;
+  const gelChip = $('[data-gel]');
+  const gelLabel = (g) => (g.k ? `${g.k} K ${g.name}` : g.name);
+
+  function setGel(i, { flick = true } = {}) {
+    gel = (i + gels.length) % gels.length;
+    const g = gels[gel];
+    root.style.setProperty('--gel', g.rgb.join(' '));
+    root.style.setProperty('--gel-hi', g.hi.join(' '));
+    gelChip.textContent = gelLabel(g);
+    lastBallKey = '';
+    if (flick && !reduceMotion.matches) {
+      stageEl.classList.remove('gel-swap');
+      void stageEl.offsetWidth; // restart the blink
+      stageEl.classList.add('gel-swap');
+    }
+    if (flick) clickSound();
+    kick();
+  }
+
+  // A soft relay click from WebAudio, only when the visitor turned sound on.
+  let audioCtx = null;
+  function clickSound() {
+    if (soundBtn.getAttribute('aria-pressed') !== 'true') return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const len = Math.floor(audioCtx.sampleRate * 0.04);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.35;
+      src.buffer = buf;
+      src.connect(gain).connect(audioCtx.destination);
+      src.start();
+    } catch (e) { /* no audio */ }
+  }
+
+  gelChip.addEventListener('click', () => setGel(gel + 1));
+  stageEl.addEventListener('click', (e) => {
+    if (e.target.closest('a, button, input')) return;
+    setGel(gel + 1);
+  });
+
   const light = { x: innerWidth * 0.7, y: innerHeight * 0.3, tx: innerWidth * 0.7, ty: innerHeight * 0.3, last: -1e9 };
   let stageVisible = true;
   let rafId = 0;
   let lastShadow = '';
   let lastBallKey = '';
+  let frameN = 0;
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -306,6 +359,8 @@
   function tick(t) {
     rafId = 0;
     const drifting = !reduceMotion.matches && (!canHover.matches || t - light.last > 5000);
+    // The drifting light is slow, so it only needs every other frame.
+    if (drifting && t - light.last > 5000 && (frameN++ & 1)) { kick(); return; }
     if (drifting && stageVisible) {
       // With no hand on the light it drifts over the stage in a slow figure eight.
       const r = stageEl.getBoundingClientRect();
@@ -330,7 +385,7 @@
     stageEl.style.setProperty('--sx', `${sx.toFixed(1)}px`);
     stageEl.style.setProperty('--sy', `${sy.toFixed(1)}px`);
     gizmo.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
-    if (isTech()) gizmoLabel.textContent = `key_light1   x ${Math.round(sx)}   y ${Math.round(sy)}   5600 K`;
+    if (isTech()) gizmoLabel.textContent = `key_light1   x ${Math.round(sx)}   y ${Math.round(sy)}   ${gelLabel(gels[gel])}`;
 
     shadowEl = shadowEl || $('.hero__shadow', nameEl);
     if (stageVisible && shadowEl) {
@@ -370,7 +425,9 @@
     const tech = isTech();
     const b = ball.getBoundingClientRect();
     const L = norm([light.x - (b.left + b.width / 2), -(light.y - (b.top + b.height / 2)), 260]);
-    const key = tech ? 'tech' : L.map((v) => v.toFixed(2)).join();
+    const key = tech ? 'tech' : L.map((v) => v.toFixed(2)).join() + gel;
+    // the probe is lit by the gel: half white, half gel colour
+    const tint = gels[gel].rgb.map((v) => (v + 255) / 2 / 255);
     if (key === lastBallKey) return;
     lastBallKey = key;
 
@@ -395,11 +452,7 @@
           const hv = norm([L[0], L[1], L[2] + 1]);
           const spec = Math.pow(Math.max(0, nx * hv[0] + ny * hv[1] + nz * hv[2]), 60) * 0.9;
           const rim = Math.pow(1 - nz, 3) * 0.25;
-          c = [
-            Math.min(255, 26 + 235 * lam * 0.9 + 255 * spec + 255 * rim * 0.4),
-            Math.min(255, 24 + 200 * lam * 0.9 + 255 * spec + 120 * rim * 0.4),
-            Math.min(255, 22 + 165 * lam * 0.9 + 255 * spec + 60 * rim * 0.4),
-          ];
+          c = tint.map((tc) => Math.min(255, 24 + 235 * lam * 0.9 * tc + 255 * spec + 110 * rim * tc));
         }
         img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2];
         img.data[i + 3] = 255 * edge;
@@ -749,6 +802,15 @@
     });
   }
 
+  // Follow spot: the shot crossing the middle of the screen is the lit one.
+  function wireFollowSpot() {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle('is-lit', e.isIntersecting));
+    }, { rootMargin: '-38% 0px -38% 0px' });
+    $$('.project').forEach((p) => io.observe(p));
+    $('[data-shot-count]').textContent = String(S.projects.length).padStart(2, '0');
+  }
+
   // The bar shows the name only once the hero's own name has scrolled away.
   function wireBarName() {
     new IntersectionObserver(([e]) => {
@@ -768,6 +830,8 @@
   renderExtras();
   wireReel();
   wireBarName();
+  wireFollowSpot();
+  setGel(0, { flick: false });
   if (isTech()) toggle.setAttribute('aria-pressed', 'true');
   applyLight();
   kick();

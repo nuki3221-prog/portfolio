@@ -6,6 +6,9 @@
    ------------------------------------------------------------------ */
 
 :root {
+  /* key light gel, set by app.js: the light colour and the hot core of the name */
+  --gel: 255 140 60;
+  --gel-hi: 255 246 232;
   --ink: #090909;
   --panel: #151515;
   --panel-2: #1d1b19;
@@ -217,7 +220,7 @@ main > section:not(.contact):not(.stage),
 .stage__dark {
   position: absolute; inset: 0; z-index: -2;
   background:
-    radial-gradient(circle at var(--sx) var(--sy), rgba(255, 140, 60, 0.22), rgba(255, 110, 40, 0.06) 16vmax, transparent 34vmax),
+    radial-gradient(circle at var(--sx) var(--sy), rgb(var(--gel) / 0.24), rgb(var(--gel) / 0.06) 16vmax, transparent 34vmax),
     radial-gradient(circle at var(--sx) var(--sy), rgba(5, 5, 5, 0.08) 0, rgba(5, 5, 5, 0.6) 20vmax, rgba(5, 5, 5, 0.94) 52vmax);
 }
 .stage__dark::after {
@@ -255,6 +258,20 @@ main > section:not(.contact):not(.stage),
 }
 @keyframes rec { 50% { opacity: 0.2; } }
 .slate__tech { display: none; color: var(--normal); }
+.slate__gel {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 0; border: 0; background: none;
+  font: inherit; letter-spacing: inherit; text-transform: inherit;
+  color: var(--paper); cursor: pointer;
+}
+.slate__gel::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%;
+  background: rgb(var(--gel)); box-shadow: 0 0 10px rgb(var(--gel));
+}
+.slate__gel:hover, .slate__gel:focus-visible { color: rgb(var(--gel)); }
+/* swapping a gel: the lamp blinks off and back on */
+.stage.gel-swap .stage__dark { animation: gel-swap 420ms steps(1, end); }
+@keyframes gel-swap { 0% { opacity: 1; } 15% { opacity: 0.35; } 30% { opacity: 1; } 45% { opacity: 0.7; } 60% { opacity: 1; } }
 html[data-mode="tech"] .slate__beauty { display: none; }
 html[data-mode="tech"] .slate__tech { display: inline; }
 
@@ -279,7 +296,7 @@ html[data-mode="tech"] .slate__tech { display: inline; }
   position: absolute; inset: 0;
   display: block;
   color: transparent;
-  background: radial-gradient(circle at var(--nx) var(--ny), #fffaf2 0, #f6e8d6 10vmax, #c2b5a4 26vmax, #756d63 46vmax, #4d4740 70vmax);
+  background: radial-gradient(circle at var(--nx) var(--ny), rgb(var(--gel-hi)) 0, color-mix(in srgb, rgb(var(--gel-hi)) 82%, rgb(var(--gel))) 10vmax, #c2b5a4 26vmax, #756d63 46vmax, #4d4740 70vmax);
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -327,7 +344,7 @@ html[data-mode="calm"] .role:nth-last-child(1 of :not(.role--hidden))::after { c
 .gizmo::before {
   content: ''; position: absolute; left: -70px; top: -70px; width: 140px; height: 140px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 236, 210, 0.9) 0, rgba(255, 170, 90, 0.35) 12%, rgba(255, 120, 40, 0.08) 38%, transparent 70%);
+  background: radial-gradient(circle, rgb(var(--gel-hi) / 0.9) 0, rgb(var(--gel) / 0.4) 12%, rgb(var(--gel) / 0.09) 38%, transparent 70%);
   mix-blend-mode: screen;
 }
 .gizmo__label { display: none; }
@@ -500,6 +517,13 @@ html.intro .veil { visibility: visible; background: #0b0b0c; animation: veil-fal
 .tech-block { padding-top: clamp(72px, 10vh, 128px); }
 .tech-block > section + section { margin-top: clamp(72px, 10vh, 128px); }
 
+.kicker {
+  margin-bottom: 10px;
+  font: 600 var(--fs-xs)/1.2 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--orange);
+}
+.kicker--ink { color: rgba(9, 9, 9, 0.7); }
 .t-heading {
   font-size: var(--fs-2xl);
   font-stretch: 62%;
@@ -658,9 +682,14 @@ html[data-mode="tech"] .frame__tag { border-color: var(--id); }
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
-  transition: filter var(--t-pass) var(--ease-io), opacity 300ms var(--ease-io);
+  transition: filter 700ms var(--ease-io), opacity 300ms var(--ease-io);
 }
 .frame__loop { opacity: 0; }
+/* Follow spot: in the beauty view only the shot in the middle of the screen is fully lit. */
+html[data-mode="calm"] .project:not(.is-lit):not(:hover) .frame__poster,
+html[data-mode="calm"] .project:not(.is-lit):not(:hover) .frame__loop { filter: brightness(0.42) saturate(0.55); }
+html[data-mode="calm"] .project:not(.is-lit):not(:hover) .project__no { -webkit-text-stroke-color: rgba(255, 90, 31, 0.4); }
+.contact__info .kicker + .contact__title { margin-top: 0; }
 .frame.is-playing .frame__loop { opacity: 1; }
 
 /* a sheen that follows the pointer across the print */

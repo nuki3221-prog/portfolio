@@ -45,7 +45,7 @@ window.SITE = {
   ],
 
   // The big marquee above the footer.
-  marquee: 'Nikita Sanotskyi - 3D Generalist - VFX / Technical Art - Procedural Tooling - ',
+  marquee: "That's a wrap - Nikita Sanotskyi - Level Art / VFX / Lighting - ",
 
   contactText: 'Open to VFX, technical art and procedural tooling work. Primary contact email:',
 
