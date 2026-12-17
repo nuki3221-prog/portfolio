@@ -90,6 +90,7 @@
 
       const frame = h('button', { class: 'frame', type: 'button', 'aria-label': `Play ${p.title}` },
         poster, loop,
+        p.tag ? h('span', { class: 'frame__tag', text: p.tag }) : null,
         h('span', { class: 'frame__depth' }),
         h('span', { class: 'frame__normal' }),
         h('span', { class: 'frame__crypto' }));
@@ -152,16 +153,50 @@
   }
 
   function renderContact() {
+    $('[data-contact-text]').textContent = S.contactText;
     const email = $('[data-email]');
     email.href = `mailto:${S.email}`;
-    email.textContent = S.email;
-    const links = $('[data-links]');
-    S.links.forEach((l) => links.append(h('li', {}, h('a', { href: l.url, target: '_blank', rel: 'noopener', text: l.label }))));
-    const tg = $('[data-telegram]');
-    tg.href = S.telegram.url;
-    $('[data-telegram-qr]').src = S.telegram.qr;
-    $('[data-telegram-label]').textContent = `Message ${S.telegram.handle} on Telegram`;
+    $('[data-email-text]').textContent = S.email;
+
+    const icons = $('[data-links]');
+    const foot = $('[data-foot-links]');
+    S.links.forEach((l) => {
+      icons.append(h('li', {},
+        h('a', { href: l.url, target: '_blank', rel: 'noopener', 'aria-label': l.label, title: l.label },
+          h('i', { class: l.icon, 'aria-hidden': 'true' }))));
+      foot.append(h('li', {}, h('a', { href: l.url, target: '_blank', rel: 'noopener', text: l.label })));
+    });
+
+    // The form opens a draft in the visitor's mail app, as on the original site.
+    const form = $('[data-contact-form]');
+    const status = $('[data-contact-status]');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const body = `${f.get('message')}\n\n${f.get('name')}\n${f.get('email')}`;
+      window.location.href = `mailto:${S.email}?subject=${encodeURIComponent(f.get('subject'))}&body=${encodeURIComponent(body)}`;
+      status.textContent = `Email draft opened. If nothing happened, write to ${S.email}.`;
+    });
+
     $('[data-year]').textContent = '2026';
+  }
+
+  function renderExtras() {
+    $('[data-availability]').textContent = S.availability;
+
+    const stats = $('[data-stats]');
+    S.stats.forEach((st) => stats.append(h('li', { class: 'stat' }, h('b', { text: st.value }), h('span', { text: st.label }))));
+
+    // Two identical groups so the tape loops without a seam; the copy is hidden from screen readers.
+    const tape = $('[data-ticker]');
+    const group = (hidden) => h('ul', { class: 'ticker__group', 'aria-hidden': hidden ? 'true' : null },
+      S.ticker.map((t) => h('li', { class: 'ticker__item' },
+        t.logo ? h('img', { src: `assets/logos/${t.logo}`, alt: '' }) : null,
+        h('span', { text: t.name }))));
+    tape.append(group(false), group(true));
+
+    const marq = $('[data-marquee]');
+    for (let i = 0; i < 4; i++) marq.append(h('span', { text: S.marquee }));
   }
 
   /* ----------------------------------------------------------------
@@ -422,6 +457,7 @@
   function wireReel() {
     const video = $('[data-reel-video]');
     $('[data-reel]').addEventListener('click', openReel);
+    $('[data-reel-open]').addEventListener('click', openReel);
     if (reduceMotion.matches) return;
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !player.open) video.play().catch(() => {});
@@ -449,6 +485,7 @@
   renderProjects();
   renderAbout();
   renderContact();
+  renderExtras();
   wireReel();
   wireBarName();
   drawBall();

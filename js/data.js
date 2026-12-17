@@ -15,6 +15,37 @@ window.SITE = {
   summary:
     'BA in 3D Animation and VFX, DSW University Wrocław, 2026. VFX intern at NEXT QUEST. Open to roles in the EU or remote.',
 
+  availability: 'Available for VFX / Technical Artist roles, EU / Remote',
+
+  stats: [
+    { value: '500', label: 'Hours of Houdini practice' },
+    { value: '13', label: 'Learning 3D since age 13' },
+    { value: 'BA', label: 'Degree in 3D Animation and VFX' },
+    { value: '4+', label: 'Years of creative experience' },
+  ],
+
+  // The orange tape under the hero. logo is a file in assets/logos.
+  ticker: [
+    { name: 'Houdini Solaris', logo: 'houdini.svg' },
+    { name: 'FLIP & Whitewater', logo: 'houdini.svg' },
+    { name: 'Pyro', logo: 'houdini.svg' },
+    { name: 'Karma XPU', logo: 'houdini.svg' },
+    { name: 'MaterialX' },
+    { name: 'USD / VEX' },
+    { name: 'Nuke', logo: 'nuke.svg' },
+    { name: 'Maya', logo: 'maya.svg' },
+    { name: 'Unreal Engine', logo: 'unreal.svg' },
+    { name: '3ds Max', logo: 'showreel/3ds-max.svg' },
+    { name: 'Substance Painter / Sampler', logo: 'showreel/substance-3d.svg' },
+    { name: 'DaVinci Resolve', logo: 'showreel/davinci-resolve.svg' },
+    { name: 'Procedural Tooling' },
+  ],
+
+  // The big marquee above the footer.
+  marquee: 'Nikita Sanotskyi - 3D Generalist - VFX / Technical Art - Procedural Tooling - ',
+
+  contactText: 'Open to VFX, technical art and procedural tooling work. Primary contact email:',
+
   reel: {
     src: 'assets/video/demo_reel/Timeline_LQ.mp4',
     poster: 'assets/derived/reel_poster.webp',
@@ -24,10 +55,11 @@ window.SITE = {
   email: 'nuki3221@gmail.com',
   telegram: { handle: '@peoplu', url: 'https://t.me/peoplu', qr: 'assets/images/social/telegram-qr.webp' },
   links: [
-    { label: 'YouTube', url: 'https://www.youtube.com/watch?v=Iu-vM3DWlQQ' },
-    { label: 'ArtStation', url: 'https://www.artstation.com/naeli' },
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/nikita-sanotskyi-573929323/' },
-    { label: 'Instagram', url: 'https://www.instagram.com/naeli.memo/' },
+    { label: 'YouTube', icon: 'fa-brands fa-youtube', url: 'https://www.youtube.com/watch?v=Iu-vM3DWlQQ' },
+    { label: 'ArtStation', icon: 'fa-brands fa-artstation', url: 'https://www.artstation.com/naeli' },
+    { label: 'LinkedIn', icon: 'fa-brands fa-linkedin-in', url: 'https://www.linkedin.com/in/nikita-sanotskyi-573929323/' },
+    { label: 'Instagram', icon: 'fa-brands fa-instagram', url: 'https://www.instagram.com/naeli.memo/' },
+    { label: 'Telegram', icon: 'fa-brands fa-telegram', url: 'https://t.me/peoplu' },
   ],
 
   portraits: [
@@ -98,6 +130,7 @@ window.SITE = {
   projects: [
     {
       id: 'razor',
+      tag: 'VFX & Sims',
       title: 'Razor Scene',
       kind: 'Dust and cloth simulation, final comp',
       crypto: '#ff4d8d',
@@ -120,6 +153,7 @@ window.SITE = {
     },
     {
       id: 'tatooine',
+      tag: 'Procedural / Tooling',
       title: 'Urban Veins',
       kind: 'Procedural desert town generator',
       crypto: '#36d6ff',
@@ -141,6 +175,7 @@ window.SITE = {
     },
     {
       id: 'waterfall',
+      tag: 'VFX & Sims',
       title: 'Waterfall',
       kind: 'FLIP and whitewater',
       crypto: '#ffd23f',
@@ -159,6 +194,7 @@ window.SITE = {
     },
     {
       id: 'light030',
+      tag: 'Lighting',
       title: 'Cruiser Forest',
       kind: 'Lighting, dark mood',
       crypto: '#7dff4d',
@@ -176,6 +212,7 @@ window.SITE = {
     },
     {
       id: 'light010',
+      tag: 'Lighting',
       title: 'Full CGI Shot',
       kind: 'Cinematic lighting',
       crypto: '#b65cff',
@@ -193,6 +230,7 @@ window.SITE = {
     },
     {
       id: 'light040',
+      tag: 'Lighting',
       title: 'Live Action and CGI',
       kind: 'Cinematic lighting',
       crypto: '#ff8a2a',
@@ -209,6 +247,7 @@ window.SITE = {
     },
     {
       id: 'unreal-engine-fake-trailer',
+      tag: 'Unreal Engine',
       title: 'Fake Game Trailer',
       kind: 'Unreal Engine cinematic',
       crypto: '#3dffc0',
@@ -225,6 +264,7 @@ window.SITE = {
     },
     {
       id: 'unreal-engine-level-design',
+      tag: 'Environment Art',
       title: 'Underwater Snail',
       kind: 'Unreal Engine environment art',
       crypto: '#4d7cff',
@@ -240,6 +280,7 @@ window.SITE = {
     },
     {
       id: 'architecture',
+      tag: 'Environment Art',
       title: 'Architecture',
       kind: 'Visualisation',
       crypto: '#ff4dee',
