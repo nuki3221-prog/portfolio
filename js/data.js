@@ -1,0 +1,259 @@
+/*
+ * All site content lives here. Edit this file to change text, order or media.
+ *
+ * Lines marked TODO need a fact only Nikita knows (software, hours, team role).
+ * They are hidden from the page until filled in: an empty string or empty array
+ * simply leaves that line out.
+ */
+
+window.SITE = {
+  name: 'Nikita Sanotskyi',
+  roles: ['Level Artist', 'VFX', 'Lighting Artist'],
+  // Shown only in Technical Overview.
+  hiddenRoles: ['Technical Artist', 'Simulations', '3D Generalist'],
+
+  summary:
+    'BA in 3D Animation and VFX, DSW University Wrocław, 2026. VFX intern at NEXT QUEST. Open to roles in the EU or remote.',
+
+  reel: {
+    src: 'assets/video/demo_reel/Timeline_LQ.mp4',
+    poster: 'assets/derived/reel_poster.webp',
+    full: 'https://www.youtube.com/watch?v=Iu-vM3DWlQQ',
+  },
+
+  email: 'nuki3221@gmail.com',
+  telegram: { handle: '@peoplu', url: 'https://t.me/peoplu', qr: 'assets/images/social/telegram-qr.webp' },
+  links: [
+    { label: 'YouTube', url: 'https://www.youtube.com/watch?v=Iu-vM3DWlQQ' },
+    { label: 'ArtStation', url: 'https://www.artstation.com/naeli' },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/nikita-sanotskyi-573929323/' },
+    { label: 'Instagram', url: 'https://www.instagram.com/naeli.memo/' },
+  ],
+
+  portraits: [
+    { src: 'assets/images/portrait/DSC_9922-2.webp', alt: 'Nikita Sanotskyi in front of a pink neon sign' },
+    { src: 'assets/images/portrait/DSC_9923.webp', alt: 'Nikita Sanotskyi under green neon light' },
+  ],
+
+  // Skills, in pipeline order: each stage feeds the next.
+  pipeline: [
+    { stage: 'Model and real-time', tools: ['Maya', '3ds Max', 'Blender', 'ZBrush', 'Substance Painter', 'Substance Sampler', 'Unreal Engine', 'Unity'] },
+    { stage: 'Procedural', tools: ['Houdini Solaris / LOPs', 'VOPs and VEX', 'USD workflows', 'Heightfields'] },
+    { stage: 'FX, look-dev and render', tools: ['FLIP, Pyro, Whitewater', 'Karma XPU', 'Arnold (HtoA)', 'MaterialX', 'Light rigging'] },
+    { stage: 'Comp and scripting', tools: ['Nuke', 'DaVinci Resolve', 'After Effects', 'Python'] },
+  ],
+  hardware: ['PC architecture', 'Water-cooling', '3D-printed parts', 'Hardware tuning'],
+
+  experience: [
+    {
+      when: 'Sept 2025 – Aug 2026',
+      role: 'VFX Artist Intern',
+      where: 'NEXT QUEST',
+      text: 'Built Houdini Solaris assets and shaders. Created FLIP, whitewater and pyro simulations, and debugged Karma XPU and VEX issues.',
+    },
+    {
+      when: 'Team of 4',
+      role: 'VFX Intern',
+      where: 'Urban Veins project',
+      text: 'Built a procedural Houdini generator for Tatooine-style environments, working in an Agile team of four.',
+    },
+    {
+      when: 'Co-founder',
+      role: 'University student club',
+      where: 'Press Start',
+      text: 'Co-founded and ran the club. Organised workshops and creative projects.',
+    },
+    {
+      when: 'Techland tools',
+      role: 'Developer tools exploration',
+      where: 'Techland',
+      text: 'Set up environments and placed assets with Techland developer tools.',
+    },
+    {
+      when: '2021 – 2022',
+      role: 'Lead, advert operations and campaigns',
+      where: 'Office, Ukraine',
+      text: 'Led a 10-person advertising team and ran campaign operations, including advertiser meetings.',
+    },
+  ],
+
+  education: {
+    degree: 'BA in 3D Animation and VFX for Film and Games',
+    school: 'DSW University, Wrocław, Poland',
+    year: '2026',
+    thesis: 'Spaceship Models in Modern 3D Animation',
+    supervisor: 'Adam Flamma',
+    courses: {
+      school: 'Rebelway',
+      list: ['Cinematic Lighting in Houdini', 'Houdini Fundamentals', 'Houdini for 3D Artists', 'Fluid FX in Houdini'],
+    },
+  },
+
+  /*
+   * Projects, strongest first.
+   * crypto: the project's cryptomatte ID colour in Technical Overview.
+   * media[0] is the final piece shown in the player in calm mode.
+   * The rest are working clips, shown as passes in Technical Overview.
+   */
+  projects: [
+    {
+      id: 'razor',
+      title: 'Razor Scene',
+      kind: 'Dust and cloth simulation, final comp',
+      crypto: '#ff4d8d',
+      poster: 'assets/video/razor-scene/1080P_SQ_final_CC_dust_scene0-144_poster.webp',
+      approach:
+        'A procedural building generator sets the scene. Vellum cloth and pyro dust react to a hand-keyed ship. Rocks come from Heightfields. Every texture is hand-made, and the shot is lit with a custom three-point setup.',
+      tools: ['Houdini procedural generator', 'Heightfields', 'Vellum cloth', 'Pyro dust', 'Keyframe animation', 'Custom shading', 'Karma'],
+      problem:
+        'Keeping the architecture varied while the cloth and dust simulations stayed stable around a moving, keyframed vessel.',
+      numbers: [
+        { value: '3', unit: 'months' },
+        { value: '~70', unit: 'working hours' },
+        { value: '~100', unit: 'render hours' },
+      ],
+      media: [
+        { type: 'video', label: 'Final comp', src: 'assets/video/razor-scene/1080P_SQ_final_CC_dust_scene0-144.mp4' },
+        { type: 'video', label: 'Vellum cloth', src: 'assets/video/razor-scene/vellum_case.mp4' },
+        { type: 'video', label: 'Dust', src: 'assets/video/razor-scene/dush_case.mp4' },
+      ],
+    },
+    {
+      id: 'tatooine',
+      title: 'Urban Veins',
+      kind: 'Procedural desert town generator',
+      crypto: '#36d6ff',
+      poster: 'assets/video/turntable-tatooine/lq_poster.webp',
+      approach:
+        'A Houdini HDA that builds Tatooine-style exteriors: terrain, buildings, rocks and cables. Made by a team of four during the NEXT QUEST internship and presented as a turntable in 16:9 and 4:5.',
+      tools: ['Houdini HDA', 'Karma CPU', 'Turntable camera rig'],
+      problem:
+        'Karma CPU renders showed noisy indirect glossy reflections. Fixed by correcting reflectivity on the non-metallic shaders and re-tuning bounce and quality settings.',
+      numbers: [
+        { value: '180+', unit: 'hours' },
+        { value: '4', unit: 'people' },
+      ],
+      media: [
+        { type: 'video', label: 'Turntable', src: 'assets/video/turntable-tatooine/turntable_only_final_16_9.mp4' },
+        { type: 'video', label: 'Antenna', src: 'assets/video/turntable-tatooine/anthena_case.mp4' },
+        { type: 'video', label: 'Generator', src: 'assets/video/turntable-tatooine/generative_case.mp4' },
+      ],
+    },
+    {
+      id: 'waterfall',
+      title: 'Waterfall',
+      kind: 'FLIP and whitewater',
+      crypto: '#ffd23f',
+      poster: 'assets/video/waterfall/Active_Render.0635.webp',
+      approach:
+        'A Houdini FLIP waterfall with a whitewater shader built from scratch in MaterialX (mtlxstandard_surface, transmission and density-driven opacity) in place of the default kma_whitewater preset.',
+      tools: ['Houdini FLIP', 'Whitewater', 'MaterialX', 'Karma'],
+      problem:
+        'The stock whitewater material fell apart up close, so foam and spray were shaded by hand for a more physically believable result.',
+      numbers: [], // TODO: sim time, particle count or render time
+      media: [
+        { type: 'video', label: 'Final', src: 'assets/video/waterfall/Water2.mp4' },
+        { type: 'video', label: 'Test pass 1', src: 'assets/video/waterfall/untitled_3.mp4' },
+        { type: 'video', label: 'Test pass 2', src: 'assets/video/waterfall/untitled_1.mp4' },
+      ],
+    },
+    {
+      id: 'light030',
+      title: 'Cruiser Forest',
+      kind: 'Lighting, dark mood',
+      crypto: '#7dff4d',
+      poster: 'assets/video/lighting-030/Cruiser_forest_dark_mood_poster.webp',
+      approach:
+        'A lighting study of a cruiser over a forest valley, shown as the final dark-mood shot, a turntable of the ship and a walkthrough of the scene.',
+      tools: [], // TODO: DCC, renderer, comp software
+      problem: 'Showing quick mood tests and the final comp in one review.', // TODO: the real lighting problem solved
+      numbers: [],
+      media: [
+        { type: 'video', label: 'Dark mood', src: 'assets/video/lighting-030/Cruiser_forest_dark_mood.mp4' },
+        { type: 'video', label: 'Ship turntable', src: 'assets/video/lighting-030/turntable_cruiser.mp4' },
+        { type: 'video', label: 'Walkthrough', src: 'assets/video/lighting-030/030_walkthrugh.mp4' },
+      ],
+    },
+    {
+      id: 'light010',
+      title: 'Full CGI Shot',
+      kind: 'Cinematic lighting',
+      crypto: '#b65cff',
+      poster: 'assets/video/lighting-010/Screenshot 2026-06-21 191758.webp',
+      approach:
+        'Lighting for a fully CG shot, delivered as a preview and final square and cinemascope versions with comp-ready sequence output.',
+      tools: [], // TODO: DCC, renderer, comp software
+      problem: 'Keeping the lightning readable across preview and final delivery formats.', // TODO: confirm, original note said "lightning energy"
+      numbers: [],
+      media: [
+        { type: 'video', label: 'Final', src: 'assets/video/lighting-010/lq.mp4' },
+        { type: 'video', label: 'Lighting breakdown', src: 'assets/video/lighting-010/Lighting_010_case.mp4' },
+        { type: 'video', label: 'Bomber turntable', src: 'assets/video/lighting-010/turntable_bomber.mp4' },
+      ],
+    },
+    {
+      id: 'light040',
+      title: 'Live Action and CGI',
+      kind: 'Cinematic lighting',
+      crypto: '#ff8a2a',
+      poster: 'assets/video/lighting-040/poster.webp',
+      approach:
+        'Shot 040 combines live action with CG. Delivered a hold version with fixes, a colour-corrected cut for social, and a walkthrough of the setup.',
+      tools: [], // TODO: DCC, renderer, comp software
+      problem: 'Settling the final look without losing the cinematic intensity of the shot.',
+      numbers: [],
+      media: [
+        { type: 'video', label: 'Final', src: 'assets/video/lighting-040/hold_sh30_v002_fix_CC.mp4' },
+        { type: 'video', label: 'Walkthrough', src: 'assets/video/lighting-040/040_walkthrrough.mp4' },
+      ],
+    },
+    {
+      id: 'unreal-engine-fake-trailer',
+      title: 'Fake Game Trailer',
+      kind: 'Unreal Engine cinematic',
+      crypto: '#3dffc0',
+      poster: 'assets/video/fake_games/Render_Final_poster.webp',
+      approach:
+        'A trailer for a game that does not exist, made by a team of three to practise cinematic scenes in Unreal Engine. Motion capture, Mixamo animation and MetaHumans come together in one real-time sequence.',
+      tools: ['Unreal Engine', 'Motion capture', 'Mixamo', 'MetaHumans'],
+      problem: 'Blending motion-captured performances and character animation into one coherent sequence.',
+      numbers: [{ value: '3', unit: 'people' }],
+      media: [
+        { type: 'video', label: 'Trailer', src: 'assets/video/fake_games/Render_Final.mp4' },
+        { type: 'video', label: 'MetaHuman and animation breakdown', src: 'assets/video/fake_games/ue5_fake_game_breakdown.mp4' },
+      ],
+    },
+    {
+      id: 'unreal-engine-level-design',
+      title: 'Underwater Snail',
+      kind: 'Unreal Engine environment art',
+      crypto: '#4d7cff',
+      poster: 'assets/video/unreal-environment/snail_poster.webp',
+      approach: 'A test assignment: a cartoon-style cinematic shot set in an underwater world.',
+      tools: ['Unreal Engine', 'Maya', 'Substance 3D Painter', 'Photoshop', 'DaVinci Resolve'],
+      problem: 'Getting a colourful, stylised look that still reads as cinematic.',
+      numbers: [],
+      media: [
+        { type: 'video', label: 'Shot', src: 'assets/video/unreal-environment/snail.mp4' },
+        { type: 'video', label: 'Environment', src: 'assets/video/unreal-environment/unreal-engine-environment-art.mp4' },
+      ],
+    },
+    {
+      id: 'architecture',
+      title: 'Architecture',
+      kind: 'Visualisation',
+      crypto: '#ff4dee',
+      poster: 'assets/video/architecture/architecture-animation_poster.webp',
+      approach: 'An architectural scene presented as an animation and three colour-corrected 4K stills.',
+      tools: [], // TODO: DCC and renderer
+      problem: 'Presenting the building through motion and carefully framed stills.',
+      numbers: [],
+      media: [
+        { type: 'video', label: 'Animation', src: 'assets/video/architecture/architecture-animation.mp4' },
+        { type: 'image', label: 'Shot 040', src: 'assets/images/architecture/Shot_040_01_4k_cc.webp' },
+        { type: 'image', label: 'Shot 030', src: 'assets/images/architecture/Shot_030_01_4k_cc.webp' },
+        { type: 'image', label: 'Shot 020', src: 'assets/images/architecture/Shot_020_01_4k_cc.webp' },
+      ],
+    },
+  ],
+};
