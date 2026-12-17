@@ -1,8 +1,8 @@
 /*
  * All site content lives here. Edit this file to change text, order or media.
  *
- * Lines marked TODO need a fact only Nikita knows (software, hours, team role).
- * They are hidden from the page until filled in: an empty string or empty array
+ * Mark a line TODO when it needs a fact only Nikita knows (software, hours, team role).
+ * Such lines are hidden from the page until filled in: an empty string or empty array
  * simply leaves that line out.
  */
 
@@ -185,7 +185,11 @@ window.SITE = {
       tools: ['Houdini FLIP', 'Whitewater', 'MaterialX', 'Karma'],
       problem:
         'The stock whitewater material fell apart up close, so foam and spray were shaded by hand for a more physically believable result.',
-      numbers: [], // TODO: sim time, particle count or render time
+      numbers: [
+        { value: '24M', unit: 'particles' },
+        { value: '32', unit: 'sim hours' },
+        { value: '68', unit: 'render hours' },
+      ],
       media: [
         { type: 'video', label: 'Final', src: 'assets/video/waterfall/Water2.mp4' },
         { type: 'video', label: 'Test pass 1', src: 'assets/video/waterfall/untitled_3.mp4' },
