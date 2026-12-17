@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="calm" data-pass="beauty">
+<html lang="en" data-mode="calm">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,20 +12,34 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/brands.min.css">
 <link rel="stylesheet" href="css/site.css">
 <script>
-  // Open straight into Technical Overview when the link says so, before first paint.
-  if (location.hash === '#technical') {
-    document.documentElement.dataset.mode = 'tech';
-    document.documentElement.dataset.pass = 'crypto';
-  }
+  // Before first paint: open straight into Technical Overview when the link says so,
+  // and cover the page for the first-visit bucket render (css hides the cover after 3 s
+  // even if the script never runs).
+  (function () {
+    var d = document.documentElement;
+    if (location.hash === '#technical') d.dataset.mode = 'tech';
+    var seen = false;
+    try { seen = sessionStorage.getItem('rendered') === '1'; } catch (e) {}
+    if (!seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro');
+  })();
 </script>
 </head>
 <body>
+<canvas class="veil" aria-hidden="true" data-veil></canvas>
+<div class="hud" aria-hidden="true" data-hud>
+  <span class="hud__engine">Karma XPU</span>
+  <span data-hud-task>Rendering</span>
+  <span class="hud__bar"><i data-hud-bar></i></span>
+  <span data-hud-pct>0%</span>
+  <span data-hud-buckets></span>
+  <span data-hud-time>00:00.00</span>
+</div>
 <a class="skip" href="#work">Skip to the work</a>
 
 <header class="bar">
@@ -36,12 +50,6 @@
     <a href="#contact">Contact</a>
   </nav>
   <div class="bar__controls">
-    <ol class="passes" aria-hidden="true">
-      <li data-p="beauty">beauty</li>
-      <li data-p="depth">depth</li>
-      <li data-p="normal">normal</li>
-      <li data-p="crypto">crypto</li>
-    </ol>
     <button class="sound" type="button" aria-pressed="false" data-sound>Sound</button>
     <button class="toggle" type="button" aria-pressed="false" data-toggle>
       <canvas class="toggle__ball" width="44" height="44" aria-hidden="true"></canvas>
@@ -52,30 +60,41 @@
 </header>
 
 <main id="top">
-  <section class="hero" aria-labelledby="hero-title">
-    <h1 class="hero__title" id="hero-title">
-      <span class="hero__name" data-name></span>
-      <span class="roles" data-roles></span>
-    </h1>
+  <section class="stage" aria-labelledby="hero-title" data-stage>
+    <video class="stage__reel" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" data-reel-video></video>
+    <div class="stage__dark" aria-hidden="true"></div>
+    <div class="stage__grid" aria-hidden="true"></div>
 
-    <p class="availability" data-availability></p>
-    <div class="ctas">
-      <button class="btn btn--solid" type="button" data-reel-open><i class="fa-solid fa-play" aria-hidden="true"></i>Watch reel</button>
-      <a class="btn" href="#work"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Work</a>
-      <a class="btn" href="#contact"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>Contact</a>
+    <div class="stage__inner">
+      <p class="slate" aria-hidden="true">
+        <span class="slate__rec">Reel 2026</span>
+        <span data-timecode>00:00:00:00</span>
+        <span class="slate__beauty">Beauty</span>
+        <span class="slate__tech">Viewport · wireframe</span>
+      </p>
+      <h1 class="hero__title" id="hero-title">
+        <span class="hero__name" data-name></span>
+        <span class="roles" data-roles></span>
+      </h1>
+      <p class="availability" data-availability></p>
+      <div class="ctas">
+        <button class="btn btn--solid" type="button" data-reel-open><i class="fa-solid fa-play" aria-hidden="true"></i>Watch reel</button>
+        <a class="btn" href="#work"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Work</a>
+        <a class="btn" href="#contact"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>Contact</a>
+      </div>
     </div>
 
-    <figure class="reel">
-      <button class="reel__frame" type="button" data-reel aria-label="Play the showreel with sound">
-        <video class="reel__video" muted loop playsinline preload="metadata" data-reel-video></video>
-        <span class="reel__play" aria-hidden="true"><i class="fa-solid fa-volume-high"></i>Play with sound</span>
-      </button>
-      <figcaption class="reel__caption">
-        <p class="summary" data-summary></p>
-        <a class="reel__full" data-reel-full target="_blank" rel="noopener">Full reel on YouTube</a>
-      </figcaption>
-    </figure>
+    <div class="gizmo" aria-hidden="true" data-gizmo>
+      <span class="gizmo__label" data-gizmo-label>key_light1</span>
+    </div>
+    <p class="stage__hint" aria-hidden="true" data-hint>You are holding the key light. Move it.</p>
+  </section>
 
+  <section class="intro" aria-label="Summary">
+    <div class="intro__copy">
+      <p class="summary" data-summary></p>
+      <a class="reel__full" data-reel-full target="_blank" rel="noopener"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Full reel on YouTube</a>
+    </div>
     <ul class="stats" data-stats></ul>
   </section>
 
