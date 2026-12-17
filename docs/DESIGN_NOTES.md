@@ -35,6 +35,8 @@ Nikita is a lighting artist, so the visitor holds the key light.
 ## Where things live
 
 - Content: `js/data.js` (`window.SITE`).
+- Releases: bump the `?v=` tag on `site.css`, `data.js` and `app.js` in `index.html`,
+  so browsers holding the last version in cache fetch the new files.
 - Light, probe, bucket render, modes: `js/app.js` (`tick`/`applyLight`, `drawBall`,
   `bucketPass`, `setMode`, `introRender`).
 - Styles: `css/site.css` (Stage, veil and HUD sections; `html[data-mode="tech"]` rules).
