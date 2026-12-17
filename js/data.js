@@ -201,8 +201,9 @@ window.SITE = {
       poster: 'assets/video/lighting-030/Cruiser_forest_dark_mood_poster.webp',
       approach:
         'A lighting study of a cruiser over a forest valley, shown as the final dark-mood shot, a turntable of the ship and a walkthrough of the scene.',
-      tools: [], // TODO: DCC, renderer, comp software
-      problem: 'Showing quick mood tests and the final comp in one review.', // TODO: the real lighting problem solved
+      tools: ['Houdini Solaris', 'Karma', 'Nuke', 'DaVinci Resolve'],
+      problem:
+        'Keeping the ship readable against a dark, low-contrast forest, selling its scale through light and aerial perspective, and getting clean volumetric fog without noise or long render times.',
       numbers: [],
       media: [
         { type: 'video', label: 'Dark mood', src: 'assets/video/lighting-030/Cruiser_forest_dark_mood.mp4' },
@@ -219,8 +220,8 @@ window.SITE = {
       poster: 'assets/video/lighting-010/Screenshot 2026-06-21 191758.webp',
       approach:
         'Lighting for a fully CG shot, delivered as a preview and final square and cinemascope versions with comp-ready sequence output.',
-      tools: [], // TODO: DCC, renderer, comp software
-      problem: 'Keeping the lightning readable across preview and final delivery formats.', // TODO: confirm, original note said "lightning energy"
+      tools: ['Houdini Solaris', 'Karma', 'Nuke', 'DaVinci Resolve'],
+      problem: 'Keeping the lighting readable across the preview and the final square and cinemascope formats.',
       numbers: [],
       media: [
         { type: 'video', label: 'Final', src: 'assets/video/lighting-010/lq.mp4' },
@@ -237,7 +238,7 @@ window.SITE = {
       poster: 'assets/video/lighting-040/poster.webp',
       approach:
         'Shot 040 combines live action with CG. Delivered a hold version with fixes, a colour-corrected cut for social, and a walkthrough of the setup.',
-      tools: [], // TODO: DCC, renderer, comp software
+      tools: ['Houdini Solaris', 'Karma', 'Nuke', 'DaVinci Resolve'],
       problem: 'Settling the final look without losing the cinematic intensity of the shot.',
       numbers: [],
       media: [
@@ -286,7 +287,7 @@ window.SITE = {
       crypto: '#ff4dee',
       poster: 'assets/video/architecture/architecture-animation_poster.webp',
       approach: 'An architectural scene presented as an animation and three colour-corrected 4K stills.',
-      tools: [], // TODO: DCC and renderer
+      tools: ['3ds Max', 'Corona Renderer', 'Photoshop', 'DaVinci Resolve'],
       problem: 'Presenting the building through motion and carefully framed stills.',
       numbers: [],
       media: [
