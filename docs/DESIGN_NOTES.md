@@ -1,55 +1,67 @@
-# Portfolio rebuild — design notes
+# Portfolio — design notes
 
-## Decisions (from the interview)
+## Concept: "Light the set"
 
-- Source of truth: the published GitHub site only (media, data, names, links).
-- Headline roles, large, always visible: Level Artist, VFX, Lighting Artist.
-- Hidden roles that appear only in Technical Overview: Technical Artist, Simulations, 3D Generalist.
-- Mode 2 is called **Technical Overview**.
-- Transition metaphor (first): **render passes** — the page runs beauty, depth, normal, cryptomatte.
-- Calm mode shows: reel, all 9 works, short CV line, portraits, contact.
-- Technical Overview adds: per-project breakdown (approach, toolchain, problem solved, numbers,
-  working clips as "passes"), skills pipeline, experience, education.
-- Project click in calm mode: fullscreen player, final video only, prev/next.
-- Copy: rewritten from existing data only. Missing facts are marked `TODO` in `js/data.js`.
-- Base tone: 18% grey card.
-- Sound: off by default, small toggle, short sound on transition when on.
-- Order: Razor, Tatooine, Waterfall, Cruiser, Lighting CGI, Lighting live action,
-  Fake game trailer, Unreal environment, Architecture.
+Nikita is a lighting artist, so the visitor holds the key light.
+
+- **Stage (hero):** the showreel plays behind the name in near darkness. The pointer is a key
+  light: it opens a warm pool of light in the reel, shades the name with a gradient centred on
+  it and makes the name cast a long stepped shadow away from it. With no mouse (touch, or idle
+  for 5 s) the light drifts over the stage on its own. A slate above the name shows the reel's
+  live timecode.
+- **Gels:** clicking the stage (or the gel chip in the slate) swaps the light's gel: 3200 K
+  tungsten, 5600 K daylight, 8000 K moonlight, magenta. The lamp blinks as the gel changes, and
+  with sound on a soft relay click plays.
+- **Follow spot:** in the beauty view the shot crossing the middle of the screen is fully lit and
+  the others sit in shadow until they reach it or are hovered.
+- **Set language:** "Shot list" over Work, "Call sheet" over Contact, "That's a wrap" marquee.
+- **Light probe:** the ball in the Technical Overview button is a grey ball lit by the same
+  light, so it turns as the pointer moves anywhere on the page. In Technical Overview it reads
+  out as a normal map.
+- **Bucket render:** switching modes re-renders the page tile by tile, spiralling out from the
+  centre like Karma or Arnold: the tiles first fill with an unrendered grain plate, the layout
+  changes underneath, then the tiles clear. A HUD at the bottom shows engine, progress, bucket
+  count and render time. The first visit of a session opens with the same render (skipped with
+  reduced motion; a CSS fallback hides the cover after 3 s if scripts fail).
+- **Technical Overview:** the stage becomes a viewport (grid, wireframe name, grey reel) and the
+  light becomes a rig gizmo with a readout (`key_light1 x y 5600 K`). Hidden roles appear
+  (Technical Artist, Simulations, 3D Generalist), every project opens its breakdown with its
+  own cryptomatte colour, and the pipeline, experience and education blocks show.
+- **Shot list:** projects carry a slate (`SHOT 01 / 09 · VFX & SIMS`), an outlined shot number
+  and a running timecode while the hover loop plays. A sheen follows the pointer on each print.
+- **More works:** the fan gallery from the original site, under Work.
+- Kept from the original site: orange accent, tilted tool ticker, contact block, marquee.
+
+## Where things live
+
+- Content: `js/data.js` (`window.SITE`).
+- Light, probe, bucket render, modes: `js/app.js` (`tick`/`applyLight`, `drawBall`,
+  `bucketPass`, `setMode`, `introRender`).
+- Styles: `css/site.css` (Stage, veil and HUD sections; `html[data-mode="tech"]` rules).
 
 ## Transition ideas kept for later
 
-1. **Nuke A/B wipe** — a vertical compare line sweeps the viewport; behind it frames switch to a
-   working view, a grid appears, and callouts draw from points on the frames to technical notes.
-2. **Blueprint sheet** — the calm site slides and narrows into a column while a technical sheet
-   unfolds beside it.
-
-The transition lives in `js/app.js` (`runPasses`) and `css/site.css` (`[data-pass]` rules), so a
-different metaphor can replace it without touching content.
+1. **Nuke A/B wipe**: a vertical compare line sweeps the viewport; frames switch to a working
+   view behind it and callouts draw from points on the frames to notes.
+2. **Blueprint sheet**: the page slides into a column while a technical sheet unfolds beside it.
 
 ## Tokens
 
-| Token        | Value     | Role |
-|--------------|-----------|------|
-| `--card`     | `#777777` | 18% grey card, calm background |
-| `--ink`      | `#000000` | small text on grey (contrast 4.7:1) |
-| `--paper`    | `#FFFFFF` | display type on grey (large text only, 4.5:1) |
-| `--depth`    | `#000000` | Technical Overview background (far depth) |
-| `--normal`   | `#8080FF` | flat-facing normal; transition colour |
-| crypto IDs   | per project | each project's annotation colour in Technical Overview |
+| Token        | Value     | Use |
+|--------------|-----------|-----|
+| `--ink`      | `#090909` | page background |
+| `--panel`    | `#151515` | cards, form panel |
+| `--paper`    | `#F1EEE8` | text |
+| `--muted`    | `#AAA49A` | secondary text |
+| `--orange`   | `#FF5A1F` | accent, bucket brackets, HUD, contact block |
+| `--normal`   | `#8080FF` | Technical Overview: wireframe, gizmo, hidden roles |
+| crypto IDs   | per project | each project's colour in Technical Overview |
 
-Type: Archivo variable, one family. Width axis is part of the design: roles are set wide (125)
-in calm mode and condense (62) in Technical Overview as the hidden roles join the list.
+Type: Archivo variable (display and text, width axis 62 to 125) and JetBrains Mono (slates,
+timecodes, HUD, gizmo readout).
 
 ## Principles
 
-- Calm mode is almost wordless: frames on a grey card, a name, three roles.
-- The only loud thing is the pass transition. Everything else stays quiet.
-- In Technical Overview every project keeps its own cryptomatte colour, so a reader can tell
-  which notes belong to which frame.
-- No numbered markers except where content is a sequence (the experience timeline and the
-  skills pipeline, which runs model, procedural, FX and render, comp).
-- "More works" fan gallery under Work, ported from the original site: three tilted cards,
-  hovering one swaps the case file below it. It holds pieces that are not among the nine
-  projects (cassette player, cruiser motion preview, showreel frames). Content lives in
-  `SITE.more` in `js/data.js`.
+- One loud idea per view: the light in the beauty view, the render in the switch.
+- Copy around the name stays above its cast shadow, so it is always readable.
+- Everything animated has a reduced-motion path: no drift, no intro render, instant switch.
