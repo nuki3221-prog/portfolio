@@ -475,32 +475,103 @@
   const hudPct = $('[data-hud-pct]');
   const hudBuckets = $('[data-hud-buckets]');
   const hudTime = $('[data-hud-time]');
-  const film = document.createElement('canvas'); // the "unrendered" plate, grain on near black
+  // The "unrendered" plate is see-through: a dim tint over the page with live film grain,
+  // drifting dust and the odd scratch, recomposed every frame. Rendered buckets clear it.
+  const film = document.createElement('canvas');
+  const fctx = film.getContext('2d');
+  let grains = [];
+  let dust = [];
+  let sprite = null;
+  let filmDpr = 1;
   let hudTimer = 0;
   let clock = 0;
 
+  function makeGrain(size) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const x = c.getContext('2d');
+    const d = x.createImageData(size, size);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = Math.random();
+      const bright = v > 0.5;
+      d.data[i] = bright ? 255 : 0;
+      d.data[i + 1] = bright ? 236 : 0;
+      d.data[i + 2] = bright ? 214 : 0;
+      d.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 6) * (bright ? 70 : 130);
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  }
+
+  function makeSprite() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,236,214,1)');
+    g.addColorStop(0.25, 'rgba(255,214,170,0.55)');
+    g.addColorStop(1, 'rgba(255,190,140,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
   function sizeVeil() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
+    filmDpr = dpr;
+    veil.width = film.width = Math.round(innerWidth * dpr);
+    veil.height = film.height = Math.round(innerHeight * dpr);
+    vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!grains.length) grains = [makeGrain(192), makeGrain(192), makeGrain(192)].map((g) => fctx.createPattern(g, 'repeat'));
+    sprite = sprite || makeSprite();
+    const count = Math.round((innerWidth * innerHeight) / 3800);
+    dust = Array.from({ length: count }, () => {
+      const bokeh = Math.random() < 0.22;
+      return {
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: bokeh ? 8 + Math.random() * 18 : 1 + Math.random() * 2.4,
+        a: bokeh ? 0.12 + Math.random() * 0.2 : 0.3 + Math.random() * 0.6,
+        vx: (Math.random() - 0.3) * 0.25,
+        vy: -0.08 - Math.random() * 0.35,
+        ph: Math.random() * Math.PI * 2,
+      };
+    });
+    return dpr;
+  }
+
+  function composePlate(frameNo) {
     const w = innerWidth;
     const hgt = innerHeight;
-    veil.width = film.width = Math.round(w * dpr);
-    veil.height = film.height = Math.round(hgt * dpr);
-    vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const f = film.getContext('2d');
-    f.fillStyle = '#0b0b0c';
-    f.fillRect(0, 0, film.width, film.height);
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = 128;
-    const tc = tile.getContext('2d');
-    const d = tc.createImageData(128, 128);
-    for (let i = 0; i < d.data.length; i += 4) {
-      const v = Math.random() ** 3 * 255;
-      d.data[i] = v; d.data[i + 1] = v * 0.82; d.data[i + 2] = v * 0.7; d.data[i + 3] = 70;
+    fctx.setTransform(filmDpr, 0, 0, filmDpr, 0, 0);
+    fctx.clearRect(0, 0, w, hgt);
+    // gate flicker on the tint
+    fctx.fillStyle = `rgba(8,8,9,${(0.5 + (Math.random() - 0.5) * 0.06).toFixed(3)})`;
+    fctx.fillRect(0, 0, w, hgt);
+    // grain: a different noise plate each frame, at a random offset
+    fctx.save();
+    fctx.translate(-Math.random() * 192, -Math.random() * 192);
+    fctx.fillStyle = grains[frameNo % grains.length];
+    fctx.fillRect(0, 0, w + 192, hgt + 192);
+    fctx.restore();
+    // dust drifting up through the beam, twinkling as it turns
+    for (const p of dust) {
+      p.x += p.vx + (Math.random() - 0.5) * 0.3;
+      p.y += p.vy + (Math.random() - 0.5) * 0.3;
+      if (p.y < -20) { p.y = hgt + 20; p.x = Math.random() * w; }
+      if (p.x < -20) p.x = w + 20; else if (p.x > w + 20) p.x = -20;
+      p.ph += 0.08;
+      fctx.globalAlpha = p.a * (0.55 + 0.45 * Math.sin(p.ph));
+      fctx.drawImage(sprite, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
     }
-    tc.putImageData(d, 0, 0);
-    f.fillStyle = f.createPattern(tile, 'repeat');
-    f.fillRect(0, 0, film.width, film.height);
-    return dpr;
+    // the odd hairline scratch
+    if (Math.random() < 0.18) {
+      const x = Math.random() * w;
+      fctx.globalAlpha = 0.12 + Math.random() * 0.18;
+      fctx.fillStyle = Math.random() < 0.5 ? '#fff4e6' : '#000';
+      fctx.fillRect(x, 0, 1, hgt);
+    }
+    fctx.globalAlpha = 1;
   }
 
   function bucketOrder(size) {
@@ -546,9 +617,11 @@
     veil.classList.add('is-on');
     const t0 = performance.now();
 
+    let frameNo = 0;
     return new Promise((resolve) => {
       function frame(t) {
         const el = t - t0;
+        composePlate(frameNo++);
         vctx.clearRect(0, 0, innerWidth, innerHeight);
         let done = 0;
         const active = [];
@@ -654,10 +727,10 @@
 
     clock = performance.now();
     hudShow(tech ? 'Rendering technical pass' : 'Rendering beauty pass');
-    await bucketPass({ cover: true, duration: 620, from: 0, to: 46 });
+    await bucketPass({ cover: true, duration: 750, from: 0, to: 46 });
     applyLayout(tech);
     if (tech) root.dataset.anim = 'open';
-    await bucketPass({ cover: false, duration: 860, from: 46, to: 100 });
+    await bucketPass({ cover: false, duration: 1000, from: 46, to: 100 });
     hudTask.textContent = 'Render complete';
     hudHide(1400);
     busy = false;
@@ -669,12 +742,22 @@
   async function introRender() {
     if (!root.classList.contains('intro')) return;
     const dpr = sizeVeil();
-    vctx.drawImage(film, 0, 0, film.width, film.height, 0, 0, innerWidth, innerHeight);
+    let idle = true;
+    let n = 0;
+    const hold = () => {
+      if (!idle) return;
+      composePlate(n++);
+      vctx.clearRect(0, 0, innerWidth, innerHeight);
+      vctx.drawImage(film, 0, 0, film.width, film.height, 0, 0, innerWidth, innerHeight);
+      requestAnimationFrame(hold);
+    };
+    hold();
     veil.classList.add('is-on');
     root.classList.remove('intro');
     clock = performance.now();
     hudShow('Rendering portfolio');
     await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), wait(700)]);
+    idle = false;
     await bucketPass({ cover: false, duration: 1100, from: 0, to: 100 });
     hudTask.textContent = 'Render complete';
     hudHide(1200);
