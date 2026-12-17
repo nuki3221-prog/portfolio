@@ -145,6 +145,42 @@
     }
   }
 
+  // Fan gallery from the original site: hovering a card swaps the case file below it.
+  function renderMore() {
+    const items = S.more || [];
+    const host = $('[data-more-layers]');
+    if (!items.length) { $('#more').hidden = true; return; }
+    $('[data-more-stamp]').textContent = `More works / ${String(items.length).padStart(2, '0')}`;
+    if (!canHover.matches) $('.folder__hint').textContent = 'Tap a project to explore';
+    let active = Math.floor(items.length / 2);
+
+    const select = (i) => {
+      active = i;
+      $$('.folder__layer', host).forEach((b, bi) => {
+        b.classList.toggle('is-active', bi === i);
+        b.setAttribute('aria-pressed', String(bi === i));
+      });
+      const it = items[i];
+      $('[data-more-kicker]').textContent = `Case file / ${it.tag}`;
+      $('[data-more-title]').textContent = it.title;
+      $('[data-more-text]').textContent = it.text;
+      $('[data-more-tags]').replaceChildren(...it.tools.map((t) => h('li', { text: t })));
+    };
+
+    items.forEach((it, i) => {
+      const b = h('button', { type: 'button', class: 'folder__layer', 'data-more-id': it.id, 'aria-pressed': 'false', 'aria-label': `Show ${it.title}` },
+        h('img', { src: it.poster, alt: '', loading: 'lazy', decoding: 'async' }),
+        h('span', { class: 'folder__label', text: it.title }));
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') select(i); });
+      b.addEventListener('focus', () => select(i));
+      // First tap picks a card, a tap on the picked card opens it.
+      b.addEventListener('click', () => (active === i ? openPlayer(i, 0, items) : select(i)));
+      host.append(b);
+    });
+    select(active);
+    $('[data-more-open]').addEventListener('click', () => openPlayer(active, 0, items));
+  }
+
   function renderAbout() {
     const wrap = $('[data-portraits]');
     S.portraits.forEach((p) =>
@@ -381,12 +417,13 @@
   const clipList = $('[data-player-clips]');
   const prevBtn = $('[data-player-prev]');
   const nextBtn = $('[data-player-next]');
-  let current = null; // { project, clip } or { reel: true }
+  let current = null; // { list, project, clip } or { reel: true }
 
-  function openPlayer(pi, ci = 0) {
+  // list is S.projects for the Work grid, S.more for the fan gallery.
+  function openPlayer(pi, ci = 0, list = S.projects) {
     $('[data-reel-video]').pause();
-    current = { project: pi, clip: ci };
-    const p = S.projects[pi];
+    current = { list, project: pi, clip: ci };
+    const p = list[pi];
     $('[data-player-title]').textContent = p.title;
     $('[data-player-kind]').textContent = p.kind;
     prevBtn.hidden = nextBtn.hidden = false;
@@ -396,7 +433,7 @@
       ...p.media.map((m, i) =>
         h('li', {},
           Object.assign(h('button', { type: 'button', 'aria-current': i === ci ? 'true' : 'false', text: m.label }), {
-            onclick: () => openPlayer(pi, i),
+            onclick: () => openPlayer(pi, i, list),
           })))
     );
     if (!player.open) player.showModal();
@@ -431,8 +468,8 @@
 
   function step(dir) {
     if (!current || current.reel) return;
-    const n = S.projects.length;
-    openPlayer((current.project + dir + n) % n, 0);
+    const n = current.list.length;
+    openPlayer((current.project + dir + n) % n, 0, current.list);
   }
 
   prevBtn.addEventListener('click', () => step(-1));
@@ -441,7 +478,11 @@
   player.addEventListener('close', () => {
     stopStage();
     stage.replaceChildren();
-    if (current && !current.reel) $(`#work-${S.projects[current.project].id} .frame`)?.focus({ preventScroll: true });
+    if (current && !current.reel) {
+      const id = current.list[current.project].id;
+      const back = current.list === S.projects ? $(`#work-${id} .frame`) : $(`[data-more-id="${id}"]`);
+      back?.focus({ preventScroll: true });
+    }
     current = null;
   });
   player.addEventListener('keydown', (e) => {
@@ -483,6 +524,7 @@
   renderPipeline();
   renderCV();
   renderProjects();
+  renderMore();
   renderAbout();
   renderContact();
   renderExtras();

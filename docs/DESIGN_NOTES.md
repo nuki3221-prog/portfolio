@@ -49,3 +49,7 @@ in calm mode and condense (62) in Technical Overview as the hidden roles join th
   which notes belong to which frame.
 - No numbered markers except where content is a sequence (the experience timeline and the
   skills pipeline, which runs model, procedural, FX and render, comp).
+- "More works" fan gallery under Work, ported from the original site: three tilted cards,
+  hovering one swaps the case file below it. It holds pieces that are not among the nine
+  projects (cassette player, cruiser motion preview, showreel frames). Content lives in
+  `SITE.more` in `js/data.js`.
