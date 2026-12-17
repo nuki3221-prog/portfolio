@@ -203,6 +203,13 @@
       foot.append(h('li', {}, h('a', { href: l.url, target: '_blank', rel: 'noopener', text: l.label })));
     });
 
+    if (S.telegram?.qr) {
+      $('[data-links]').after(
+        h('a', { class: 'contact__qr', href: S.telegram.url, target: '_blank', rel: 'noopener' },
+          h('img', { src: S.telegram.qr, alt: `Telegram QR code for ${S.telegram.handle}`, loading: 'lazy', decoding: 'async' }),
+          h('span', {}, h('i', { class: 'fa-brands fa-telegram', 'aria-hidden': 'true' }), ' Open in Telegram')));
+    }
+
     // The form opens a draft in the visitor's mail app, as on the original site.
     const form = $('[data-contact-form]');
     const status = $('[data-contact-status]');

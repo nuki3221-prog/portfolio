@@ -56,7 +56,7 @@ window.SITE = {
   },
 
   email: 'nuki3221@gmail.com',
-  telegram: { handle: '@peoplu', url: 'https://t.me/peoplu', qr: 'assets/images/social/telegram-qr.webp' },
+  telegram: { handle: '@peoplu', url: 'https://t.me/peoplu', qr: 'assets/derived/telegram-qr.webp' },
   links: [
     { label: 'YouTube', icon: 'fa-brands fa-youtube', url: 'https://www.youtube.com/watch?v=Iu-vM3DWlQQ' },
     { label: 'ArtStation', icon: 'fa-brands fa-artstation', url: 'https://www.artstation.com/naeli' },
@@ -68,6 +68,7 @@ window.SITE = {
   portraits: [
     { src: 'assets/images/portrait/DSC_9922-2.webp', alt: 'Nikita Sanotskyi in front of a pink neon sign' },
     { src: 'assets/images/portrait/DSC_9923.webp', alt: 'Nikita Sanotskyi under green neon light' },
+    { src: 'assets/images/portrait/avatar.webp', alt: 'Nikita Sanotskyi among pine branches' },
   ],
 
   // Skills, in pipeline order: each stage feeds the next.
