@@ -1,69 +1,59 @@
-# Portfolio — design notes
+# Portfolio: design notes
 
-## Concept: "Light the set"
+## Concept: walk into the shots
 
-Nikita is a lighting artist, so the visitor holds the key light.
+The page is one film. Every render is a lit set the visitor scrolls through, with its title standing
+inside the picture, behind whatever is in front of it.
 
-- **Stage (hero):** the showreel plays behind the name in near darkness. The pointer is a key
-  light: it opens a warm pool of light in the reel, shades the name with a gradient centred on
-  it and makes the name cast a long stepped shadow away from it. With no mouse (touch, or idle
-  for 5 s) the light drifts over the stage on its own. A slate above the name shows the reel's
-  live timecode.
-- **Gels:** clicking the stage (or the gel chip in the slate) swaps the light's gel: 3200 K
-  tungsten, 5600 K daylight, 8000 K moonlight, magenta. The lamp blinks as the gel changes, and
-  with sound on a soft relay click plays.
-- **Follow spot:** in the beauty view the shot crossing the middle of the screen is fully lit and
-  the others sit in shadow until they reach it or are hovered.
-- **Set language:** "Shot list" over Work, "Call sheet" over Contact, "That's a wrap" marquee.
-- **Light probe:** the ball in the Technical Overview button is a grey ball lit by the same
-  light, so it turns as the pointer moves anywhere on the page. In Technical Overview it reads
-  out as a normal map.
-- **Bucket render:** switching modes re-renders the page tile by tile, spiralling out from the
-  centre like Karma or Arnold: the tiles first fill with an unrendered grain plate, the layout
-  changes underneath, then the tiles clear. A HUD at the bottom shows engine, progress, bucket
-  count and render time. The first visit of a session opens with the same render (skipped with
-  reduced motion; a CSS fallback hides the cover after 3 s if scripts fail).
-- **Technical Overview:** the stage becomes a viewport (grid, wireframe name, grey reel) and the
-  light becomes a rig gizmo with a readout (`key_light1 x y 5600 K`). Hidden roles appear
-  (Technical Artist, Simulations, 3D Generalist), every project opens its breakdown with its
-  own cryptomatte colour, and the pipeline, experience and education blocks show.
-- **Shot list:** projects carry a slate (`SHOT 01 / 09 · VFX & SIMS`), an outlined shot number
-  and a running timecode while the hover loop plays. A sheen follows the pointer on each print.
-- **More works:** the fan gallery from the original site, under Work.
-- Kept from the original site: orange accent, tilted tool ticker, contact block, marquee.
+- **Title shot:** the name stands in the sky behind the cruiser. The hull and towers cover it, the
+  camera shifts with the pointer, and the light catches both.
+- **Key light:** the pointer lights the renders for real: normals and shadows come from a depth map of
+  each frame. Four gels sit in the strip. With no mouse the light drifts on its own.
+- **Dust:** between shots the picture crumbles into 230,000 grains, each with the colour of its own
+  pixel, and the same grains settle as the next shot. It follows the scroll both ways. With sound on,
+  wind rises with the dust.
+- **Strip:** nine clips and a playhead, like an edit timeline. Every shot is one click away.
+- **Technical Overview:** the bucket render sweeps the page and the shot breaks into a point cloud,
+  seen from beside the camera that filmed it, with the camera's frustum and the title card at its
+  depth. The breakdown sits next to it. The stage can show point cloud, shot ID, depth, normals or the
+  final frame.
+- **Portraits** in About take the same light.
+- Kept: the see-through bucket render with grain and dust, the tilted tool ticker, the More work fan,
+  the orange contact block, the marquee.
 
 ## Where things live
 
-- Content: `js/data.js` (`window.SITE`).
-- Releases: bump the `?v=` tag on `site.css`, `data.js` and `app.js` in `index.html`,
-  so browsers holding the last version in cache fetch the new files.
-- Light, probe, bucket render, modes: `js/app.js` (`tick`/`applyLight`, `drawBall`,
-  `bucketPass`, `setMode`, `introRender`).
-- Styles: `css/site.css` (Stage, veil and HUD sections; `html[data-mode="tech"]` rules).
+- Content and each shot's title placement: `js/data.js` (`scene` fields are explained above `hero`).
+- The WebGL stage: `js/film.js`. No libraries.
+- Page, scroll, light, modes, player: `js/app.js`.
+- Title outlines: `js/titles.js`, baked from Archivo Black with each line fitted on the width axis.
+- Plates: `assets/plates/<id>.mp4` and `.webp`, 1280x1080. Colour is the top 1280x720; under it sit
+  depth (left) and normals (right), 640x360 each.
+- Releases: bump the `?v=` tag in `index.html`, so browsers holding the last version in cache fetch the
+  new files.
 
-## Transition ideas kept for later
+## The depth is estimated
 
-1. **Nuke A/B wipe**: a vertical compare line sweeps the viewport; frames switch to a working
-   view behind it and callouts draw from points on the frames to notes.
-2. **Blueprint sheet**: the page slides into a column while a technical sheet unfolds beside it.
+Depth and normals come from the final frames through Depth Anything (small, Apache 2.0), not from the
+renderer. The page says so beside the view buttons. If the real Z and N passes turn up, pack them in
+the same layout and drop that line.
+
+## Fallbacks
+
+- No WebGL2, or the GPU is lost: posters with set type (`html:not(.has-film)`).
+- Reduced motion or data saver: stills, no drift, no loops; the scroll still moves between shots.
+- Slow machine: the stage lowers its resolution, then its point count and shadows.
 
 ## Tokens
 
-| Token        | Value     | Use |
-|--------------|-----------|-----|
-| `--ink`      | `#090909` | page background |
-| `--panel`    | `#151515` | cards, form panel |
-| `--paper`    | `#F1EEE8` | text |
-| `--muted`    | `#AAA49A` | secondary text |
-| `--orange`   | `#FF5A1F` | accent, bucket brackets, HUD, contact block |
-| `--normal`   | `#8080FF` | Technical Overview: wireframe, gizmo, hidden roles |
-| crypto IDs   | per project | each project's colour in Technical Overview |
+| Token      | Value       | Use |
+|------------|-------------|-----|
+| `--ink`    | `#07070A`   | ground |
+| `--paper`  | `#F1EEE8`   | text |
+| `--muted`  | `#AAA49A`   | secondary text |
+| `--orange` | `#FF5A1F`   | name, actions, playhead, contact |
+| `--normal` | `#8080FF`   | Technical Overview: the flat colour of a normal map |
+| crypto IDs | per project | each project's colour in Technical Overview |
 
-Type: Archivo variable (display and text, width axis 62 to 125) and JetBrains Mono (slates,
-timecodes, HUD, gizmo readout).
-
-## Principles
-
-- One loud idea per view: the light in the beauty view, the render in the switch.
-- Copy around the name stays above its cast shadow, so it is always readable.
-- Everything animated has a reduced-motion path: no drift, no intro render, instant switch.
+Type: Archivo variable. Titles are Black at 62% width, captions 750 at 88%. JetBrains Mono only in the
+render readout.

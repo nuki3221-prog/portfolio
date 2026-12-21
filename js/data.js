@@ -65,10 +65,11 @@ window.SITE = {
     { label: 'Telegram', icon: 'fa-brands fa-telegram', url: 'https://t.me/peoplu' },
   ],
 
+  // plate: the same picture packed with depth and normals, so the visitor's light works on it.
   portraits: [
-    { src: 'assets/images/portrait/DSC_9922-2.webp', alt: 'Nikita Sanotskyi in front of a pink neon sign' },
-    { src: 'assets/images/portrait/DSC_9923.webp', alt: 'Nikita Sanotskyi under green neon light' },
-    { src: 'assets/images/portrait/avatar.webp', alt: 'Nikita Sanotskyi among pine branches' },
+    { src: 'assets/images/portrait/DSC_9922-2.webp', plate: 'assets/plates/portrait-DSC_9922-2', alt: 'Nikita Sanotskyi in front of a pink neon sign' },
+    { src: 'assets/images/portrait/DSC_9923.webp', plate: 'assets/plates/portrait-DSC_9923', alt: 'Nikita Sanotskyi under green neon light' },
+    { src: 'assets/images/portrait/avatar.webp', plate: 'assets/plates/portrait-avatar', alt: 'Nikita Sanotskyi among pine branches' },
   ],
 
   // Skills, in pipeline order: each stage feeds the next.
@@ -126,6 +127,20 @@ window.SITE = {
   },
 
   /*
+   * The first shot: the cruiser plate with the name standing behind the ship.
+   * scene: how a plate is set in the film (js/film.js).
+   *   box   [x, y, width] of the title in plate units (height of the frame = 1, centre = 0)
+   *   boxP  the same on phones
+   *   disp  how near the title stands: 0 far away, 1 right at the lens
+   *   amb   how much of the shot shows without the key light
+   *   key   brightness that parts a bright sky from what stands before it (fine edges)
+   *   pan   slides the frame up or down behind the title on wide screens
+   *   power strength of the key light on this shot (1 is normal)
+   *   focus what a phone centres on, left to right (-0.5 to 0.5)
+   */
+  hero: { plate: 'light030', scene: { pan: -0.09, key: 0.5, box: [0, -0.285, 1.24], boxP: [0, -0.27, 0.66], disp: 0.4, color: '#ff5a1f', amb: 0.62, focus: 0.05 } },
+
+  /*
    * Projects, strongest first.
    * crypto: the project's cryptomatte ID colour in Technical Overview.
    * media[0] is the final piece shown in the player in calm mode.
@@ -134,6 +149,7 @@ window.SITE = {
   projects: [
     {
       id: 'razor',
+      scene: { box: [0.02, -0.184, 0.8], boxP: [0, -0.23, 0.54], disp: 0.12, color: '#f2ede4', amb: 0.66, focus: 0.2 },
       tag: 'VFX & Sims',
       title: 'Razor Scene',
       kind: 'Dust and cloth simulation, final comp',
@@ -157,6 +173,7 @@ window.SITE = {
     },
     {
       id: 'tatooine',
+      scene: { key: 0.46, pan: -0.1, box: [0, -0.4, 1.36], boxP: [0, -0.33, 0.7], disp: 0.2, color: '#ff5a1f', amb: 0.72, focus: 0 },
       tag: 'Procedural / Tooling',
       title: 'Urban Veins',
       kind: 'Procedural desert town generator',
@@ -179,6 +196,7 @@ window.SITE = {
     },
     {
       id: 'waterfall',
+      scene: { box: [0.1, -0.31, 1.16], boxP: [0, -0.32, 0.68], disp: 0.52, color: '#f2ede4', amb: 0.86, power: 0.3, focus: 0.03 },
       tag: 'VFX & Sims',
       title: 'Waterfall',
       kind: 'FLIP and whitewater',
@@ -202,6 +220,7 @@ window.SITE = {
     },
     {
       id: 'light030',
+      scene: { pan: -0.09, key: 0.5, box: [0, -0.29, 0.92], boxP: [0, -0.27, 0.64], disp: 0.4, color: '#f2ede4', amb: 0.4, power: 1.2, focus: 0.05 },
       tag: 'Lighting',
       title: 'Cruiser Forest',
       kind: 'Lighting, dark mood',
@@ -221,6 +240,7 @@ window.SITE = {
     },
     {
       id: 'light010',
+      scene: { box: [0, -0.215, 0.84], boxP: [0, -0.26, 0.64], disp: 0.12, color: '#f2ede4', amb: 0.72, focus: -0.25 },
       tag: 'Lighting',
       title: 'Full CGI Shot',
       kind: 'Cinematic lighting',
@@ -239,6 +259,7 @@ window.SITE = {
     },
     {
       id: 'light040',
+      scene: { box: [0.06, -0.215, 1.1], boxP: [0, -0.28, 0.66], disp: 0.78, color: '#ff5a1f', amb: 1.1, power: 1.6, focus: 0.1 },
       tag: 'Lighting',
       title: 'Live Action and CGI',
       kind: 'Cinematic lighting',
@@ -256,6 +277,7 @@ window.SITE = {
     },
     {
       id: 'unreal-engine-fake-trailer',
+      scene: { box: [0.14, -0.22, 1.04], boxP: [0, -0.29, 0.66], disp: 0.3, color: '#f2ede4', amb: 1.1, power: 1.5, focus: 0.3 },
       tag: 'Unreal Engine',
       title: 'Fake Game Trailer',
       kind: 'Unreal Engine cinematic',
@@ -273,6 +295,7 @@ window.SITE = {
     },
     {
       id: 'unreal-engine-level-design',
+      scene: { box: [0, -0.21, 1.1], boxP: [0, -0.24, 0.66], disp: 0.3, color: '#ffd23f', amb: 0.9, focus: 0.1 },
       tag: 'Environment Art',
       title: 'Underwater Snail',
       kind: 'Unreal Engine environment art',
@@ -289,6 +312,7 @@ window.SITE = {
     },
     {
       id: 'architecture',
+      scene: { box: [0, -0.3, 1.36], boxP: [0, -0.31, 0.68], disp: 1.2, color: '#ff5a1f', amb: 0.7, focus: 0 },
       tag: 'Environment Art',
       title: 'Architecture',
       kind: 'Visualisation',
