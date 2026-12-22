@@ -419,7 +419,9 @@
       if (settled) film.pace(dt);
     }
     const crossing = Math.sin(Math.PI * (pos % 1));
-    blow(filmVisible ? Math.min(1, crossing * 0.35 + Math.abs(pos - before) * 18) : 0);
+    // the wind belongs to the dust: in Beautiful mode only the first crossing has any
+    const dusty = isTech() || pos < 1;
+    blow(filmVisible && dusty ? Math.min(1, crossing * 0.35 + Math.abs(pos - before) * 18) : 0);
     showScene();
     drawBall();
     drawPortraits();

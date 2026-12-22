@@ -14,7 +14,7 @@ inside the picture, behind whatever is in front of it.
   pixel, and the same grains settle as the next shot. It follows the scroll both ways. With sound on,
   wind rises with the dust.
 - **Plain change:** the other shots in Beautiful mode dissolve softly through film grain, distance first and
-  foreground last. The old title fades before the picture changes and the new one comes after it.
+  foreground last, without sound. The old title fades before the picture changes and the new one comes after it.
 - **Strip:** nine clips and a playhead, like an edit timeline. Every shot is one click away.
 - **Technical Overview:** the bucket render sweeps the page and the shot breaks into a point cloud,
   seen from beside the camera that filmed it, with the camera's frustum and the title card at its
