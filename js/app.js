@@ -36,6 +36,7 @@
     S.roles.forEach((r) => roles.append(h('span', { class: 'role', text: r })));
     S.hiddenRoles.forEach((r) => roles.append(h('span', { class: 'role role--hidden', text: r })));
     $('[data-summary]').textContent = S.summary;
+    $$('[data-cv]').forEach((a) => { a.href = S.cv; });
     $('[data-reel-full]').href = S.reel.full;
   }
 
@@ -89,9 +90,11 @@
             p.numbers.map((n) => h('div', {}, h('dt', { text: n.unit }), h('dd', { text: n.value }))))
         );
       }
+      if (p.role) sheet.append(block('My part', h('p', { text: p.role })));
       sheet.append(block('Approach', h('p', { text: p.approach })));
+      if (p.looks) sheet.append(block('Same scene, other light', renderLooks(p.looks)));
       if (p.tools.length) sheet.append(block('Toolchain', h('ul', { class: 'tools' }, p.tools.map((t) => h('li', { text: t })))));
-      sheet.append(block('Problem solved', h('p', { text: p.problem })));
+      if (p.problem) sheet.append(block('Problem solved', h('p', { text: p.problem })));
       const working = p.media.map((m, ci) => ({ m, ci })).filter(({ ci }) => ci > 0);
       if (working.length) {
         sheet.append(block('Working clips',
@@ -119,6 +122,28 @@
           h('img', { src: thumbFor(p.id, 0), alt: '', loading: 'lazy', decoding: 'async' }),
           h('span', { text: p.title }))));
     });
+
+    // One scene under several lights: point at a frame or pick it, the large picture follows.
+    function renderLooks(looks) {
+      const src = (n) => `assets/derived/light/${n}.webp`;
+      const names = { final: 'Final', golden: 'Golden hour', clear: 'Clear sky', overcast: 'Overcast', mist: 'Mist', mountain: 'Blue hills', pink: 'Pink dawn', olive: 'Olive haze', dusk: 'Dusk' };
+      const big = looks.map((n, k) => h('img', { src: src(n), alt: '', loading: 'lazy', decoding: 'async', class: k ? '' : 'is-on' }));
+      const label = h('p', { class: 'looks__name', 'aria-live': 'polite', text: names[looks[0]] });
+      const picks = looks.map((n, k) => {
+        const b = h('button', { type: 'button', class: 'looks__pick', 'aria-label': names[n], 'aria-pressed': String(!k) },
+          h('img', { src: src(n), alt: '', loading: 'lazy', decoding: 'async' }));
+        const show = () => {
+          big.forEach((im, x) => im.classList.toggle('is-on', x === k));
+          picks.forEach((o, x) => o.setAttribute('aria-pressed', String(x === k)));
+          label.textContent = names[n];
+        };
+        b.addEventListener('click', show);
+        b.addEventListener('focus', show);
+        b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
+        return b;
+      });
+      return h('div', { class: 'looks' }, h('div', { class: 'looks__view' }, ...big, label), h('div', { class: 'looks__row' }, ...picks));
+    }
 
     function on(el, fn) { el.addEventListener('click', fn); return el; }
     function block(title, body) {
@@ -384,7 +409,7 @@
     if (film && filmVisible) {
       const k = t / 1000;
       film.render({
-        pos, tech: techMix, view: isTech() || techMix > 0 ? view : 'final',
+        pos, plain: !isTech(), tech: techMix, view: isTech() || techMix > 0 ? view : 'final',
         light: [(light.x - innerWidth / 2) / innerHeight, light.y / innerHeight - 0.5],
         gel: gelNow.map((c) => Math.pow(c, 2.2)), power: 1.05,
         cam: reduceMotion.matches ? [0, 0] : [cam.x, cam.y],
@@ -394,7 +419,9 @@
       if (settled) film.pace(dt);
     }
     const crossing = Math.sin(Math.PI * (pos % 1));
-    blow(filmVisible ? Math.min(1, crossing * 0.35 + Math.abs(pos - before) * 18) : 0);
+    // the wind belongs to the dust: in Beautiful mode only the first crossing has any
+    const dusty = isTech() || pos < 1;
+    blow(filmVisible && dusty ? Math.min(1, crossing * 0.35 + Math.abs(pos - before) * 18) : 0);
     showScene();
     drawBall();
     drawPortraits();
