@@ -38,6 +38,15 @@ Depth and normals come from the final frames through Depth Anything (small, Apac
 renderer. The page says so beside the view buttons. If the real Z and N passes turn up, pack them in
 the same layout and drop that line.
 
+## Breakdowns
+
+Each project says who did what (`role`), then approach and problem. The facts come from an interview with
+Nikita; do not add numbers that are not theirs. `looks` lists the frames of the light comparison in Full CGI
+Shot (`assets/derived/light/`), taken from the recorded viewport with the light handle painted out. The
+recording steps through frames 1001 to 1015, one lighting setup each.
+
+The CV is `assets/cv/Nikita-Sanotskyi-CV.pdf`. When a project text changes, change the CV too.
+
 ## Fallbacks
 
 - No WebGL2, or the GPU is lost: posters with set type (`html:not(.has-film)`).

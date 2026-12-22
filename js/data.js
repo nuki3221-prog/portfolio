@@ -12,10 +12,10 @@ window.SITE = {
   // Shown only in Technical Overview.
   hiddenRoles: ['Technical Artist', 'Simulations', '3D Generalist'],
 
-  summary:
-    'BA in 3D Animation and VFX, DSW University Wrocław, 2026. VFX intern at NEXT QUEST. Open to roles in the EU or remote.',
+  summary: 'I started 3D at 13 because of games. Now I build environments, light them and simulate what moves in them. BA in 3D Animation and VFX, then a year as a VFX intern at NEXT QUEST. Based in Wrocław and available now: on site, remote or relocating within the EU.',
 
-  availability: 'Available for VFX / Technical Artist roles, EU / Remote',
+  availability: 'Available now for VFX / Technical Artist roles. Wrocław, remote or EU relocation',
+  cv: 'assets/cv/Nikita-Sanotskyi-CV.pdf',
 
   stats: [
     { value: '500', label: 'Hours of Houdini practice' },
@@ -223,14 +223,13 @@ window.SITE = {
       scene: { pan: -0.09, key: 0.5, box: [0, -0.29, 0.92], boxP: [0, -0.27, 0.64], disp: 0.4, color: '#f2ede4', amb: 0.4, power: 1.2, focus: 0.05 },
       tag: 'Lighting',
       title: 'Cruiser Forest',
-      kind: 'Lighting, dark mood',
+      kind: 'CG ship in live-action footage',
       crypto: '#7dff4d',
       poster: 'assets/video/lighting-030/Cruiser_forest_dark_mood_poster.webp',
-      approach:
-        'A lighting study of a cruiser over a forest valley, shown as the final dark-mood shot, a turntable of the ship and a walkthrough of the scene.',
+      role: 'Scene, lighting, render and comp, made on the Rebelway course Cinematic Lighting in Houdini. The ship model, footage and LIDAR scan come from the course.',
+      approach: 'The valley is real footage and only the ship is CG. Every mountain the camera sees is a LIDAR scan, so the light follows the actual terrain.',
       tools: ['Houdini Solaris', 'Karma', 'Nuke', 'DaVinci Resolve'],
-      problem:
-        'Keeping the ship readable against a dark, low-contrast forest, selling its scale through light and aerial perspective, and getting clean volumetric fog without noise or long render times.',
+      problem: 'Matching the light on a CG ship to a heavy overcast sky. The scanned landscape lets light and depth fall where they would in the real valley, so the ship sits in the footage instead of on top of it.',
       numbers: [],
       media: [
         { type: 'video', label: 'Dark mood', src: 'assets/video/lighting-030/Cruiser_forest_dark_mood.mp4' },
@@ -246,11 +245,12 @@ window.SITE = {
       kind: 'Cinematic lighting',
       crypto: '#b65cff',
       poster: 'assets/video/lighting-010/Screenshot 2026-06-21 191758.webp',
-      approach:
-        'Lighting for a fully CG shot, delivered as a preview and final square and cinemascope versions with comp-ready sequence output.',
+      role: 'Scene, lighting, render and comp, made on the Rebelway course Cinematic Lighting in Houdini. The ship models are not mine.',
+      approach: 'Nothing here is filmed. I lit the same scene 15 ways, from mist and overcast to dusk and golden hour, before choosing the final look.',
       tools: ['Houdini Solaris', 'Karma', 'Nuke', 'DaVinci Resolve'],
-      problem: 'Keeping the lighting readable across the preview and the final square and cinemascope formats.',
-      numbers: [],
+      problem: 'A wide frame with many layers that all wanted attention. The low orange sun won because it separates the silhouettes and every step of distance, so the shot reads at a glance.',
+      numbers: [{ value: '15', unit: 'lighting setups' }],
+      looks: ['final', 'golden', 'clear', 'overcast', 'mist', 'mountain', 'pink', 'olive', 'dusk'],
       media: [
         { type: 'video', label: 'Final', src: 'assets/video/lighting-010/lq.mp4' },
         { type: 'video', label: 'Lighting breakdown', src: 'assets/video/lighting-010/Lighting_010_case.mp4' },
@@ -262,13 +262,13 @@ window.SITE = {
       scene: { box: [0.06, -0.215, 1.1], boxP: [0, -0.28, 0.66], disp: 0.78, color: '#ff5a1f', amb: 1.1, power: 1.6, focus: 0.1 },
       tag: 'Lighting',
       title: 'Live Action and CGI',
-      kind: 'Cinematic lighting',
+      kind: 'Filmed welder in a CG hangar',
       crypto: '#ff8a2a',
       poster: 'assets/video/lighting-040/poster.webp',
-      approach:
-        'Shot 040 combines live action with CG. Delivered a hold version with fixes, a colour-corrected cut for social, and a walkthrough of the setup.',
+      role: 'Scene, lighting, render and comp, made on the Rebelway course Cinematic Lighting in Houdini. The ship model is not mine.',
+      approach: 'The welder is a real person on film. The hangar, the ship and the world around him are CG, lit in steps: the weld first, then the hangar and the sky.',
       tools: ['Houdini Solaris', 'Karma', 'Nuke', 'DaVinci Resolve'],
-      problem: 'Settling the final look without losing the cinematic intensity of the shot.',
+      problem: 'Tying a filmed person to a CG set. A CG light sits where the sparks are and works as the key, so the hull above him flickers in step with the weld.',
       numbers: [],
       media: [
         { type: 'video', label: 'Final', src: 'assets/video/lighting-040/hold_sh30_v002_fix_CC.mp4' },
@@ -283,10 +283,10 @@ window.SITE = {
       kind: 'Unreal Engine cinematic',
       crypto: '#3dffc0',
       poster: 'assets/video/fake_games/Render_Final_poster.webp',
-      approach:
-        'A trailer for a game that does not exist, made by a team of three to practise cinematic scenes in Unreal Engine. Motion capture, Mixamo animation and MetaHumans come together in one real-time sequence.',
+      role: 'Environment, lighting, cameras, Blueprint logic and effects, in a team of three.',
+      approach: 'A trailer for a game that does not exist: a forest, a graveyard and a saloon in Unreal Engine, played by MetaHumans with motion capture and Mixamo animation.',
       tools: ['Unreal Engine', 'Motion capture', 'Mixamo', 'MetaHumans'],
-      problem: 'Blending motion-captured performances and character animation into one coherent sequence.',
+      problem: 'The forest was too heavy to work in. I moved meshes to Nanite, reduced the cost of grass and trees, and simplified lights and shadows.',
       numbers: [{ value: '3', unit: 'people' }],
       media: [
         { type: 'video', label: 'Trailer', src: 'assets/video/fake_games/Render_Final.mp4' },
@@ -301,10 +301,11 @@ window.SITE = {
       kind: 'Unreal Engine environment art',
       crypto: '#4d7cff',
       poster: 'assets/video/unreal-environment/snail_poster.webp',
-      approach: 'A test assignment: a cartoon-style cinematic shot set in an underwater world.',
+      role: 'Level assembly, the snail and part of the props, lighting, water, particles, animation, edit and sound. The rest of the models are from asset packs.',
+      approach: 'A test assignment. The shot opens on a sunset over an island, goes under water and ends on a cartoon snail.',
       tools: ['Unreal Engine', 'Maya', 'Substance 3D Painter', 'Photoshop', 'DaVinci Resolve'],
-      problem: 'Getting a colourful, stylised look that still reads as cinematic.',
-      numbers: [],
+      problem: 'The deadline: two worlds, a character, animation and sound in three days. Asset packs filled the background, which left time for the snail, the light and the water.',
+      numbers: [{ value: '3', unit: 'days or less' }],
       media: [
         { type: 'video', label: 'Shot', src: 'assets/video/unreal-environment/snail.mp4' },
         { type: 'video', label: 'Environment', src: 'assets/video/unreal-environment/unreal-engine-environment-art.mp4' },
@@ -315,12 +316,12 @@ window.SITE = {
       scene: { box: [0, -0.3, 1.36], boxP: [0, -0.31, 0.68], disp: 1.2, color: '#ff5a1f', amb: 0.7, focus: 0 },
       tag: 'Environment Art',
       title: 'Architecture',
-      kind: 'Visualisation',
+      kind: 'Client project',
       crypto: '#ff4dee',
       poster: 'assets/video/architecture/architecture-animation_poster.webp',
-      approach: 'An architectural scene presented as an animation and three colour-corrected 4K stills.',
+      role: 'The house model, site and furnishing, materials, lighting, cameras, rendering and post.',
+      approach: 'A client commission, taken from the first model to the final grade. Delivered as an animation and three 4K stills.',
       tools: ['3ds Max', 'Corona Renderer', 'Photoshop', 'DaVinci Resolve'],
-      problem: 'Presenting the building through motion and carefully framed stills.',
       numbers: [],
       media: [
         { type: 'video', label: 'Animation', src: 'assets/video/architecture/architecture-animation.mp4' },
