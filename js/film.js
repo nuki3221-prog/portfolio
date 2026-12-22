@@ -50,7 +50,7 @@
   uniform vec2 uCam, uPan, uShift, uLight;
   uniform vec4 uTitleBox;            // centre xy, size xy in plate units
   uniform vec3 uGel, uTitleCol;
-  uniform float uS, uTitleDisp, uTitleOn, uEdge, uSeed, uDir, uAmb, uPower, uShadows, uView, uFeather, uTime, uKey, uGhost;
+  uniform float uS, uTitleDisp, uTitleOn, uEdge, uSeed, uDir, uAmb, uPower, uShadows, uView, uFeather, uTime, uKey, uGhost, uSoft;
 
   vec2 toUv(vec2 r) { return vec2(r.x / PLATE + .5, r.y + .5); }
 
@@ -66,6 +66,11 @@
     float rel = release(uv, uSeed);
     float edge = uEdge * 1.08 - .04;
     float keep = smoothstep(rel - .012, rel + .012, edge);
+    if (uSoft > 0.) {
+      // the plain change of shot: the distance arrives first, the foreground last, through fine film grain
+      float when = d * .3 + vnoise(uv * vec2(3., 2.) + uSeed) * .4 + hash(gl_FragCoord.xy + fract(uTime) * 61.) * .06;
+      keep = smoothstep(when - uSoft, when + uSoft, mix(-uSoft, .76 + uSoft, uEdge));
+    }
     if (uDir > 0.) keep = 1. - keep;
     float a = max(keep, uGhost);
     if (uFeather > 0.) {
@@ -125,7 +130,7 @@
       outc = outc / (1. + max(outc - .75, 0.) * .6);
       outc = pow(outc, vec3(.45454));
       // the torn edge catches the light
-      float rim = (1. - smoothstep(0., .05, abs(edge - rel))) * step(.001, uEdge) * step(uEdge, .999);
+      float rim = (1. - smoothstep(0., .05, abs(edge - rel))) * step(.001, uEdge) * step(uEdge, .999) * step(uSoft, 0.);
       outc += uGel * rim * .35 * (.4 + outc);
     }
     o = vec4(outc * a, a);
@@ -449,6 +454,11 @@
       const pan = (k, drift) => (portrait ? [clamp((S[k].focus || 0) + drift * 0.16, -0.5, 0.5), 0] : [0, (S[k].pan || 0) * (1 - f.tech)]);
       const panA = pan(i, t); const panB = pan(Math.min(i + 1, S.length - 1), t - 1);
 
+      // In Beautiful mode only the title shot turns to dust. Every later change is a quiet dissolve,
+      // and one title is gone before the next one comes. The Technical Overview keeps the dust.
+      const plain = !!f.plain && tech === 0 && i > 0;
+      const ramp = (x) => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
+
       // surfaces
       const surf = 1 - tech;
       if (surf > 0.002) {
@@ -458,14 +468,15 @@
         gl.uniform1f(u.uFeather, fr.feather); gl.uniform2fv(u.uCam, f.cam); gl.uniform2fv(u.uLight, f.light);
         gl.uniform3fv(u.uGel, f.gel); gl.uniform1f(u.uTime, f.time % 100); gl.uniform1f(u.uView, viewCode);
         gl.uniform1f(u.uShadows, quality > 0.7 ? 1 : 0);
-        const draw = (s, k, edge, dir, pn, ghost = 0) => {
+        const draw = (s, k, edge, dir, pn, ghost = 0, titleOn = 1) => {
           gl.uniform1f(u.uKey, s.key || 0); gl.uniform1f(u.uGhost, ghost);
           bind(0, s.p.tex, u.uTex);
           gl.uniform2fv(u.uPan, pn);
           gl.uniform1f(u.uSeed, k); gl.uniform1f(u.uEdge, edge); gl.uniform1f(u.uDir, dir);
           gl.uniform1f(u.uAmb, s.amb ?? 0.7); gl.uniform1f(u.uPower, f.power * (s.power ?? 1));
           const tt = titleTex(s);
-          gl.uniform1f(u.uTitleOn, tt ? 1 - f.tech : 0);
+          gl.uniform1f(u.uTitleOn, tt ? (1 - f.tech) * titleOn : 0);
+          gl.uniform1f(u.uSoft, plain ? 0.4 : 0);
           if (tt) {
             const ti = s.title;
             bind(1, tt, u.uTitle);
@@ -477,6 +488,9 @@
         if (tech > 0) {
           // the switch to points: the settled shot crumbles where it stands
           draw(t < 0.5 ? A : B, t < 0.5 ? i : i + 1, tech, 1, t < 0.5 ? panA : panB);
+        } else if (plain) {
+          draw(A, i, 0, 1, panA, 1, 1 - ramp(t / 0.36));
+          if (t > 0.14) draw(B, i + 1.5, clamp((t - 0.14) / 0.72, 0, 1), -1, panB, 0, ramp((t - 0.64) / 0.36));
         } else {
           // a ghost of both shots stays under the dust, so the crossing is never a black hole
           const veil = 0.2 * Math.sin(Math.PI * t);
@@ -486,7 +500,7 @@
       }
 
       // dust, or the whole cloud
-      if ((t > 0 && t < 1) || tech > 0) {
+      if ((t > 0 && t < 1 && !plain) || tech > 0) {
         const u = use(P.dust);
         gl.bindVertexArray(emptyVao);
         const small = portrait || quality < 0.7;
@@ -511,7 +525,7 @@
         const u = use(P.mote);
         gl.bindVertexArray(emptyVao);
         gl.blendFunc(gl.ONE, gl.ONE);
-        gl.uniform1f(u.uTime, f.time); gl.uniform1f(u.uAsp, asp); gl.uniform1f(u.uPx, H); gl.uniform1f(u.uAmt, (1 - f.tech) * (0.8 + 0.6 * Math.sin(Math.PI * t)));
+        gl.uniform1f(u.uTime, f.time); gl.uniform1f(u.uAsp, asp); gl.uniform1f(u.uPx, H); gl.uniform1f(u.uAmt, (1 - f.tech) * (0.8 + (plain ? 0 : 0.6) * Math.sin(Math.PI * t)));
         gl.uniform2fv(u.uCam, f.cam); gl.uniform2fv(u.uLight, f.light); gl.uniform3fv(u.uGel, f.gel);
         gl.drawArrays(gl.POINTS, 0, portrait ? 220 : 520);
       }

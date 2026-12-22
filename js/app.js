@@ -409,7 +409,7 @@
     if (film && filmVisible) {
       const k = t / 1000;
       film.render({
-        pos, tech: techMix, view: isTech() || techMix > 0 ? view : 'final',
+        pos, plain: !isTech(), tech: techMix, view: isTech() || techMix > 0 ? view : 'final',
         light: [(light.x - innerWidth / 2) / innerHeight, light.y / innerHeight - 0.5],
         gel: gelNow.map((c) => Math.pow(c, 2.2)), power: 1.05,
         cam: reduceMotion.matches ? [0, 0] : [cam.x, cam.y],
