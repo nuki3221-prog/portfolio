@@ -22,29 +22,21 @@
   };
 
   const thumbFor = (projectId, index) => `assets/derived/thumbs/${projectId}-${index}.webp`;
-  const loopFor = (projectId) => `assets/derived/loops/${projectId}.mp4`;
+  const plateFor = (id) => `assets/plates/${id}`;
 
   /* ----------------------------------------------------------------
      Render
      ---------------------------------------------------------------- */
 
   function renderHero() {
-    // The name is drawn twice: a shadow layer (transparent glyphs carrying the cast shadow)
-    // and the lit layer on top, shaded by a gradient centred on the key light.
-    const words = S.name.split(' ');
-    const layer = (cls) => h('span', { class: cls, 'aria-hidden': 'true' }, words.map((w) => h('span', { class: 'hero__line', text: w })));
-    $('[data-name]').append(h('span', { class: 'visually-hidden', text: S.name }), layer('hero__shadow'), layer('hero__lit'));
-    if (!canHover.matches) $('[data-hint]').textContent = 'The key light drifts on its own. Open the Technical Overview to see the rig.';
+    // The big name is set inside the shot by the film; without WebGL the text itself shows.
+    $('[data-name]').textContent = S.name;
+    if (!canHover.matches) $('[data-hint]').textContent = 'Scroll to walk through the shots.';
     const roles = $('[data-roles]');
     S.roles.forEach((r) => roles.append(h('span', { class: 'role', text: r })));
     S.hiddenRoles.forEach((r) => roles.append(h('span', { class: 'role role--hidden', text: r })));
     $('[data-summary]').textContent = S.summary;
-
-    const video = $('[data-reel-video]');
-    video.poster = S.reel.poster;
-    video.src = S.reel.src;
-    const full = $('[data-reel-full]');
-    full.href = S.reel.full;
+    $('[data-reel-full]').href = S.reel.full;
   }
 
   function renderPipeline() {
@@ -84,51 +76,13 @@
     );
   }
 
+  // Each project is a scene in the film: a caption in the beauty view, a breakdown sheet
+  // beside the point cloud in the Technical Overview.
   function renderProjects() {
-    const wrap = $('[data-projects]');
+    const wrap = $('[data-shots]');
+    const clips = $('[data-strip-clips]');
     S.projects.forEach((p, i) => {
-      const poster = h('img', {
-        class: 'frame__poster', src: p.poster, alt: '', loading: i < 3 ? 'eager' : 'lazy', decoding: 'async',
-      });
-      const loop = h('video', { class: 'frame__loop', muted: true, loop: true, playsinline: true, preload: 'none' });
-      loop.muted = true;
-
-      const frame = h('button', { class: 'frame', type: 'button', 'aria-label': `Play ${p.title}` },
-        poster, loop,
-        p.tag ? h('span', { class: 'frame__tag', text: p.tag }) : null,
-        h('span', { class: 'frame__tc', 'aria-hidden': 'true', text: '00:00:00:00' }));
-      const tc = $('.frame__tc', frame);
-      let tcRaf = 0;
-      const tcTick = () => {
-        const t = loop.currentTime || 0;
-        const pad = (v) => String(v).padStart(2, '0');
-        tc.textContent = `00:00:${pad(Math.floor(t))}:${pad(Math.floor((t % 1) * 25))}`;
-        tcRaf = requestAnimationFrame(tcTick);
-      };
-      // a sheen that follows the pointer, as if the visitor's light grazed the print
-      frame.addEventListener('pointermove', (e) => {
-        const r = frame.getBoundingClientRect();
-        frame.style.setProperty('--fx', `${e.clientX - r.left}px`);
-        frame.style.setProperty('--fy', `${e.clientY - r.top}px`);
-      });
-
-      frame.addEventListener('click', () => openPlayer(i, 0));
-      frame.addEventListener('pointerenter', () => {
-        if (!canHover.matches || reduceMotion.matches) return;
-        if (!loop.src) loop.src = loopFor(p.id);
-        frame.classList.add('is-playing');
-        loop.play().catch(() => {});
-        cancelAnimationFrame(tcRaf);
-        tcRaf = requestAnimationFrame(tcTick);
-      });
-      frame.addEventListener('pointerleave', () => {
-        frame.classList.remove('is-playing');
-        loop.pause();
-        cancelAnimationFrame(tcRaf);
-      });
-
       const sheet = h('div', { class: 'sheet' });
-
       if (p.numbers.length) {
         sheet.append(
           h('dl', { class: 'numbers' },
@@ -138,35 +92,37 @@
       sheet.append(block('Approach', h('p', { text: p.approach })));
       if (p.tools.length) sheet.append(block('Toolchain', h('ul', { class: 'tools' }, p.tools.map((t) => h('li', { text: t })))));
       sheet.append(block('Problem solved', h('p', { text: p.problem })));
-
-      const clips = p.media.map((m, ci) => ({ m, ci })).filter(({ ci }) => ci > 0);
-      if (clips.length) {
-        sheet.append(block('Passes',
-          h('ul', { class: 'clips' }, clips.map(({ m, ci }) =>
-            h('li', {},
-              Object.assign(
-                h('button', { class: 'clip', type: 'button', 'aria-label': `Play ${p.title}: ${m.label}` },
-                  h('img', { src: m.type === 'image' ? m.src : thumbFor(p.id, ci), alt: '', loading: 'lazy', decoding: 'async' }),
-                  h('span', { text: m.label })),
-                { onclick: () => openPlayer(i, ci) })
-            )))));
+      const working = p.media.map((m, ci) => ({ m, ci })).filter(({ ci }) => ci > 0);
+      if (working.length) {
+        sheet.append(block('Working clips',
+          h('ul', { class: 'clips' }, working.map(({ m, ci }) =>
+            h('li', {}, on(
+              h('button', { class: 'clip', type: 'button', 'aria-label': `Play ${p.title}: ${m.label}` },
+                h('img', { src: thumbFor(p.id, ci), alt: '', loading: 'lazy', decoding: 'async' }),
+                h('span', { text: m.label })),
+              () => openPlayer(i, ci)))))));
       }
 
       wrap.append(
-        h('article', { class: 'project', id: `work-${p.id}`, style: `--id:${p.crypto};--i:${i}` },
-          frame,
-          h('div', { class: 'project__caption' },
-            h('span', { class: 'project__no', 'aria-hidden': 'true', text: String(i + 1).padStart(2, '0') }),
-            h('div', {},
-              h('p', { class: 'project__slate', 'aria-hidden': 'true', text: `Shot ${String(i + 1).padStart(2, '0')} / ${String(S.projects.length).padStart(2, '0')} · ${p.tag}` }),
-              h('h3', { text: p.title }),
-              h('p', { class: 'project__kind', text: p.kind }))),
-          sheet)
+        h('section', { class: 'scene', id: `work-${p.id}`, style: `--id:${p.crypto};--poster:url("${encodeURI(new URL(p.poster, document.baseURI).href)}")`, 'aria-labelledby': `title-${p.id}`, 'data-scene': true },
+          h('div', { class: 'scene__pane shot', 'data-pane': true },
+            h('header', { class: 'shot__head' },
+              h('h2', { class: 'shot__title', id: `title-${p.id}`, text: p.title }),
+              h('p', { class: 'shot__kind', text: p.kind })),
+            sheet,
+            h('div', { class: 'shot__actions' },
+              on(h('button', { class: 'btn btn--solid', type: 'button', 'data-play': p.id }, h('i', { class: 'fa-solid fa-play', 'aria-hidden': 'true' }), 'Play shot'), () => openPlayer(i, 0)),
+              on(h('button', { class: 'btn shot__how', type: 'button' }, 'See how it was made'), () => setMode(true)))))
       );
+      clips.append(h('li', {},
+        h('a', { href: `#work-${p.id}`, class: 'strip__clip', 'data-clip': i },
+          h('img', { src: thumbFor(p.id, 0), alt: '', loading: 'lazy', decoding: 'async' }),
+          h('span', { text: p.title }))));
     });
 
+    function on(el, fn) { el.addEventListener('click', fn); return el; }
     function block(title, body) {
-      return h('div', { class: 'sheet__block' }, h('h4', { text: title }), body);
+      return h('div', { class: 'sheet__block' }, h('h3', { text: title }), body);
     }
   }
 
@@ -175,7 +131,6 @@
     const items = S.more || [];
     const host = $('[data-more-layers]');
     if (!items.length) { $('#more').hidden = true; return; }
-    $('[data-more-stamp]').textContent = `More works / ${String(items.length).padStart(2, '0')}`;
     if (!canHover.matches) $('.folder__hint').textContent = 'Tap a project to explore';
     let active = Math.floor(items.length / 2);
 
@@ -186,7 +141,6 @@
         b.setAttribute('aria-pressed', String(bi === i));
       });
       const it = items[i];
-      $('[data-more-kicker]').textContent = `Case file / ${it.tag}`;
       $('[data-more-title]').textContent = it.title;
       $('[data-more-text]').textContent = it.text;
       $('[data-more-tags]').replaceChildren(...it.tools.map((t) => h('li', { text: t })));
@@ -209,7 +163,7 @@
   function renderAbout() {
     const wrap = $('[data-portraits]');
     S.portraits.forEach((p) =>
-      wrap.append(h('figure', {}, h('img', { src: p.src, alt: p.alt, loading: 'lazy', decoding: 'async' })))
+      wrap.append(h('figure', { 'data-lit': p.plate || null }, h('img', { src: p.src, alt: p.alt, loading: 'lazy', decoding: 'async' })))
     );
   }
 
@@ -268,78 +222,100 @@
   }
 
   /* ----------------------------------------------------------------
-     Key light: the visitor holds it. It lights the reel on the stage,
-     casts the name's shadow and shades the light probe in the toggle.
+     The film: scroll walks through the shots, the pointer holds the key light.
      ---------------------------------------------------------------- */
 
-  const stageEl = $('[data-stage]');
-  const nameEl = $('.hero__name');
-  let shadowEl = null; // created by renderHero
-  const gizmo = $('[data-gizmo]');
-  const gizmoLabel = $('[data-gizmo-label]');
-  const timecode = $('[data-timecode]');
-  const reelVideo = $('[data-reel-video]');
+  const filmEl = $('[data-film]');
+  const stageCanvas = $('[data-film-stage]');
+  const stripEl = $('[data-strip]');
   const ball = $('.toggle__ball');
   const ballCtx = ball.getContext('2d');
+  let film = null;
+  let scenes = [];      // the section elements, hero first
+  let view = 'points';  // what the Technical Overview shows: points, id, depth, normal, final
+  let techMix = 0;      // eased 0..1, follows the mode
 
-  // Gels for the key light. Click the stage (or the gel chip in the slate) to swap.
+  // Gels for the key light.
   const gels = [
-    { k: 3200, name: 'Tungsten', rgb: [255, 140, 60], hi: [255, 246, 232] },
-    { k: 5600, name: 'Daylight', rgb: [255, 224, 186], hi: [255, 252, 248] },
-    { k: 8000, name: 'Moonlight', rgb: [110, 160, 255], hi: [232, 240, 255] },
-    { k: 0, name: 'Magenta gel', rgb: [255, 60, 170], hi: [255, 232, 246] },
+    { name: 'Tungsten, 3200 K', rgb: [255, 150, 70] },
+    { name: 'Daylight, 5600 K', rgb: [255, 236, 214] },
+    { name: 'Moonlight, 8000 K', rgb: [120, 165, 255] },
+    { name: 'Magenta gel', rgb: [255, 70, 170] },
   ];
   let gel = 0;
-  const gelChip = $('[data-gel]');
-  const gelLabel = (g) => (g.k ? `${g.k} K ${g.name}` : g.name);
+  const gelNow = gels[0].rgb.map((c) => c / 255); // eases to the chosen gel
 
-  function setGel(i, { flick = true } = {}) {
-    gel = (i + gels.length) % gels.length;
-    const g = gels[gel];
-    root.style.setProperty('--gel', g.rgb.join(' '));
-    root.style.setProperty('--gel-hi', g.hi.join(' '));
-    gelChip.textContent = gelLabel(g);
+  function renderGels() {
+    const host = $('[data-gels]');
+    gels.forEach((g, i) => {
+      const b = h('button', { type: 'button', class: 'gel', style: `--c:rgb(${g.rgb.join(' ')})`, 'aria-label': g.name, title: g.name, 'aria-pressed': String(i === 0) });
+      b.addEventListener('click', () => setGel(i));
+      host.append(b);
+    });
+  }
+  function setGel(i) {
+    gel = i % gels.length;
+    root.style.setProperty('--gel', gels[gel].rgb.join(' '));
+    $$('.gel').forEach((b, bi) => b.setAttribute('aria-pressed', String(bi === gel)));
     lastBallKey = '';
-    if (flick && !reduceMotion.matches) {
-      stageEl.classList.remove('gel-swap');
-      void stageEl.offsetWidth; // restart the blink
-      stageEl.classList.add('gel-swap');
-    }
-    if (flick) clickSound();
+    clickSound();
     kick();
   }
 
-  // A soft relay click from WebAudio, only when the visitor turned sound on.
+  /* Sound: a relay click for the gels and wind that rises with the dust. Off until asked for. */
   let audioCtx = null;
+  let wind = null;
+  const soundOn = () => soundBtn.getAttribute('aria-pressed') === 'true';
+  function audio() {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function noiseBuffer(ctx, seconds, shape) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * shape(i / len);
+    return buf;
+  }
   function clickSound() {
-    if (soundBtn.getAttribute('aria-pressed') !== 'true') return;
+    if (!soundOn()) return;
     try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const len = Math.floor(audioCtx.sampleRate * 0.04);
-      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
-      const src = audioCtx.createBufferSource();
-      const gain = audioCtx.createGain();
-      gain.gain.value = 0.35;
-      src.buffer = buf;
-      src.connect(gain).connect(audioCtx.destination);
+      const ctx = audio();
+      const src = ctx.createBufferSource();
+      const g = ctx.createGain();
+      g.gain.value = 0.35;
+      src.buffer = noiseBuffer(ctx, 0.04, (k) => Math.pow(1 - k, 6));
+      src.connect(g).connect(ctx.destination);
       src.start();
     } catch (e) { /* no audio */ }
   }
+  function blow(amount) {
+    if (!soundOn() || (!wind && amount < 0.02)) { if (wind && !soundOn()) wind.gain.gain.value = 0; return; }
+    try {
+      const ctx = audio();
+      if (!wind) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer(ctx, 3, () => 1); src.loop = true;
+        const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = 0.7;
+        const gain = ctx.createGain(); gain.gain.value = 0;
+        src.connect(filter).connect(gain).connect(ctx.destination); src.start();
+        wind = { filter, gain };
+      }
+      wind.gain.gain.setTargetAtTime(amount * 0.2, ctx.currentTime, 0.12);
+      wind.filter.frequency.setTargetAtTime(260 + amount * 900, ctx.currentTime, 0.15);
+    } catch (e) { /* no audio */ }
+  }
 
-  gelChip.addEventListener('click', () => setGel(gel + 1));
-  stageEl.addEventListener('click', (e) => {
-    if (e.target.closest('a, button, input')) return;
-    setGel(gel + 1);
-  });
-
-  const light = { x: innerWidth * 0.7, y: innerHeight * 0.3, tx: innerWidth * 0.7, ty: innerHeight * 0.3, last: -1e9 };
-  let stageVisible = true;
+  const light = { x: innerWidth * 0.66, y: innerHeight * 0.36, tx: innerWidth * 0.66, ty: innerHeight * 0.36, last: -1e9 };
+  const cam = { x: 0, y: 0 };
+  let pos = 0;        // place in the film, eased
+  let posTarget = 0;
+  let filmVisible = true;
   let rafId = 0;
-  let lastShadow = '';
+  let lastT = 0;
   let lastBallKey = '';
-  let frameN = 0;
+  let shown = -1;
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -349,74 +325,97 @@
     root.classList.add('light-moved');
     kick();
   }, { passive: true });
-  window.addEventListener('scroll', kick, { passive: true });
-  window.addEventListener('resize', kick);
+  window.addEventListener('scroll', () => { measure(); kick(); }, { passive: true });
+  window.addEventListener('resize', () => { layoutPanes(); measure(); kick(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) film?.pause(); else kick(); });
 
-  new IntersectionObserver(([e]) => { stageVisible = e.isIntersecting; kick(); }).observe(stageEl);
+  function kick() { if (!rafId && !document.hidden) rafId = requestAnimationFrame(tick); }
 
-  function kick() { if (!rafId) rafId = requestAnimationFrame(tick); }
+  // Turn the scroll position into a place in the film. A shot rests while its section fills the
+  // screen; the last stretch before the next section is the crossing.
+  function measure() {
+    const vh = innerHeight;
+    const cross = vh * 0.95;
+    let p = 0;
+    scenes.forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      if (i === scenes.length - 1) { if (r.top <= 0) p = Math.max(p, i); return; }
+      if (r.top <= 0 || i === 0) p = Math.max(p, i + Math.min(1, Math.max(0, (cross - r.bottom) / cross)));
+    });
+    posTarget = p;
+    const f = filmEl.getBoundingClientRect();
+    filmVisible = f.bottom > 0;
+    // The strip belongs to the film and leaves with it.
+    root.classList.toggle('in-film', f.bottom > vh * 0.9 && p > 0.35);
+  }
+
+  // A pane taller than the screen scrolls through before it sticks at its lower edge.
+  function layoutPanes() {
+    $$('[data-pane]').forEach((el) => {
+      el.style.setProperty('--stick', `${Math.min(0, innerHeight - el.offsetHeight)}px`);
+    });
+  }
 
   function tick(t) {
     rafId = 0;
-    const drifting = !reduceMotion.matches && (!canHover.matches || t - light.last > 5000);
-    // The drifting light is slow, so it only needs every other frame.
-    if (drifting && t - light.last > 5000 && (frameN++ & 1)) { kick(); return; }
-    if (drifting && stageVisible) {
-      // With no hand on the light it drifts over the stage in a slow figure eight.
-      const r = stageEl.getBoundingClientRect();
+    const dt = Math.min(100, t - lastT || 16);
+    lastT = t;
+    const ease = (k) => (reduceMotion.matches ? 1 : 1 - Math.pow(1 - k, dt / 16.7));
+
+    const drifting = !reduceMotion.matches && (!canHover.matches || t - light.last > 6000);
+    if (drifting) {
+      // With no hand on the light it drifts in a slow figure eight.
       const k = t / 1000;
-      light.tx = r.left + r.width * (0.6 + 0.27 * Math.sin(k * 0.42));
-      light.ty = r.top + r.height * (0.36 + 0.2 * Math.sin(k * 0.84));
+      light.tx = innerWidth * (0.55 + 0.3 * Math.sin(k * 0.42));
+      light.ty = innerHeight * (0.38 + 0.18 * Math.sin(k * 0.84));
     }
-    const dx = light.tx - light.x;
-    const dy = light.ty - light.y;
-    const settling = Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4;
-    light.x += dx * 0.14;
-    light.y += dy * 0.14;
-    applyLight();
-    if (stageVisible && !reelVideo.paused) updateTimecode();
-    if ((stageVisible && (drifting || !reelVideo.paused)) || settling) kick();
-  }
+    light.x += (light.tx - light.x) * ease(0.12);
+    light.y += (light.ty - light.y) * ease(0.12);
+    cam.x += ((light.x / innerWidth - 0.5) * 0.07 - cam.x) * ease(0.08);
+    cam.y += ((light.y / innerHeight - 0.5) * 0.04 - cam.y) * ease(0.08);
+    const before = pos;
+    pos += (posTarget - pos) * ease(0.11);
+    if (Math.abs(posTarget - pos) < 0.0005) pos = posTarget;
+    techMix += ((isTech() ? 1 : 0) - techMix) * ease(0.055);
+    if (Math.abs((isTech() ? 1 : 0) - techMix) < 0.002) techMix = isTech() ? 1 : 0;
+    gels[gel].rgb.forEach((c, i) => { gelNow[i] += (c / 255 - gelNow[i]) * ease(0.1); });
 
-  function applyLight() {
-    const r = stageEl.getBoundingClientRect();
-    const sx = light.x - r.left;
-    const sy = light.y - r.top;
-    stageEl.style.setProperty('--sx', `${sx.toFixed(1)}px`);
-    stageEl.style.setProperty('--sy', `${sy.toFixed(1)}px`);
-    gizmo.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
-    if (isTech()) gizmoLabel.textContent = `key_light1   x ${Math.round(sx)}   y ${Math.round(sy)}   ${gelLabel(gels[gel])}`;
-
-    shadowEl = shadowEl || $('.hero__shadow', nameEl);
-    if (stageVisible && shadowEl) {
-      const n = nameEl.getBoundingClientRect();
-      nameEl.style.setProperty('--nx', `${(light.x - n.left).toFixed(1)}px`);
-      nameEl.style.setProperty('--ny', `${(light.y - n.top).toFixed(1)}px`);
-      let vx = n.left + n.width / 2 - light.x;
-      let vy = n.top + n.height / 2 - light.y;
-      const dist = Math.hypot(vx, vy) || 1;
-      vx /= dist; vy /= dist;
-      // Long, stepped shadow away from the light: the closer the light, the shorter and harder.
-      const len = Math.min(190, 26 + dist * 0.2);
-      const steps = 22;
-      const parts = [];
-      for (let i = 1; i <= steps; i++) {
-        const f = i / steps;
-        parts.push(`${(vx * len * f).toFixed(1)}px ${(vy * len * f).toFixed(1)}px 0 rgba(0,0,0,${(0.62 * (1 - f) + 0.06).toFixed(3)})`);
-      }
-      parts.push(`${(vx * len).toFixed(1)}px ${(vy * len).toFixed(1)}px 28px rgba(0,0,0,0.55)`);
-      const css = parts.join(',');
-      if (css !== lastShadow) { shadowEl.style.textShadow = css; lastShadow = css; }
+    const settled = pos === posTarget && techMix === (isTech() ? 1 : 0);
+    if (film && filmVisible) {
+      const k = t / 1000;
+      film.render({
+        pos, tech: techMix, view: isTech() || techMix > 0 ? view : 'final',
+        light: [(light.x - innerWidth / 2) / innerHeight, light.y / innerHeight - 0.5],
+        gel: gelNow.map((c) => Math.pow(c, 2.2)), power: 1.05,
+        cam: reduceMotion.matches ? [0, 0] : [cam.x, cam.y],
+        orbit: [0.42 + 0.1 * Math.sin(k * 0.2) + cam.x * 7, 0.2 + cam.y * 4, 0.7],
+        time: k,
+      });
+      if (settled) film.pace(dt);
     }
+    const crossing = Math.sin(Math.PI * (pos % 1));
+    blow(filmVisible ? Math.min(1, crossing * 0.35 + Math.abs(pos - before) * 18) : 0);
+    showScene();
     drawBall();
+    drawPortraits();
+    if ((filmVisible && !reduceMotion.matches) || !settled || Math.abs(light.tx - light.x) > 0.4 || portraitsVisible) kick();
+    else film?.pause();
   }
 
-  function updateTimecode() {
-    const t = reelVideo.currentTime || 0;
-    const f = Math.floor((t % 1) * 25);
-    const s = Math.floor(t);
-    const pad = (v) => String(v).padStart(2, '0');
-    timecode.textContent = `00:${pad(Math.floor(s / 60))}:${pad(s % 60)}:${pad(f)}`;
+  // Captions fade with the dust; the strip's playhead runs with the film.
+  function showScene() {
+    const i = Math.round(pos);
+    scenes.forEach((el, k) => {
+      const v = Math.max(0, 1 - Math.abs(pos - k) * 3.2);
+      const s = v.toFixed(3);
+      if (el.dataset.v !== s) { el.dataset.v = s; el.style.setProperty('--v', s); }
+    });
+    stripEl.style.setProperty('--head', Math.max(0, Math.min(1, (pos - 0.5) / S.projects.length)).toFixed(4));
+    if (i !== shown) {
+      shown = i;
+      $$('.strip__clip').forEach((a, k) => (k === i - 1 ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      film?.prefetch(i);
+    }
   }
 
   // The toggle holds a light probe: a grey ball lit by the visitor's key light.
@@ -477,8 +476,8 @@
   const hudTime = $('[data-hud-time]');
   // The "unrendered" plate is see-through: a dim tint over the page with live film grain,
   // drifting dust and the odd scratch, recomposed every frame. Rendered buckets clear it.
-  const film = document.createElement('canvas');
-  const fctx = film.getContext('2d');
+  const filmstock = document.createElement('canvas');
+  const fctx = filmstock.getContext('2d');
   let grains = [];
   let dust = [];
   let sprite = null;
@@ -519,8 +518,8 @@
   function sizeVeil() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     filmDpr = dpr;
-    veil.width = film.width = Math.round(innerWidth * dpr);
-    veil.height = film.height = Math.round(innerHeight * dpr);
+    veil.width = filmstock.width = Math.round(innerWidth * dpr);
+    veil.height = filmstock.height = Math.round(innerHeight * dpr);
     vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!grains.length) grains = [makeGrain(192), makeGrain(192), makeGrain(192)].map((g) => fctx.createPattern(g, 'repeat'));
     sprite = sprite || makeSprite();
@@ -631,10 +630,10 @@
           if (k >= 1) done++;
           const solid = cover ? k >= 1 : k < 0;
           if (solid) {
-            vctx.drawImage(film, b.x * dpr, b.y * dpr, size * dpr, size * dpr, b.x, b.y, size, size);
+            vctx.drawImage(filmstock, b.x * dpr, b.y * dpr, size * dpr, size * dpr, b.x, b.y, size, size);
           } else if (k >= 0 && k < 1) {
             vctx.globalAlpha = cover ? k : 1 - k;
-            vctx.drawImage(film, b.x * dpr, b.y * dpr, size * dpr, size * dpr, b.x, b.y, size, size);
+            vctx.drawImage(filmstock, b.x * dpr, b.y * dpr, size * dpr, size * dpr, b.x, b.y, size, size);
             vctx.globalAlpha = 1;
             active.push(b);
           }
@@ -681,15 +680,16 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const isTech = () => root.dataset.mode === 'tech';
 
-  // Keep the section the reader is looking at in place while the layout changes under the veil.
+  // Keep the reader's place while the layout changes under the veil: the same shot at rest
+  // inside the film, the same section below it.
   function captureAnchor() {
     if (window.scrollY < 8) return null;
-    const barH = $('.bar').offsetHeight;
-    const candidates = $$('.stage, .intro, .tech-block > section, .project, .more, .about, .contact');
-    for (const el of candidates) {
-      if (!el.offsetParent && el.getClientRects().length === 0) continue;
+    const f = filmEl.getBoundingClientRect();
+    if (f.bottom > innerHeight * 0.5) return { el: scenes[Math.round(posTarget)], top: 0 };
+    for (const el of $$('.ticker, .tech-block > section, .more, .about, .contact')) {
+      if (el.getClientRects().length === 0) continue;
       const r = el.getBoundingClientRect();
-      if (r.bottom > barH + 40) return { el, top: r.top };
+      if (r.bottom > $('.bar').offsetHeight + 40) return { el, top: r.top };
     }
     return null;
   }
@@ -702,9 +702,12 @@
   function applyLayout(tech) {
     const anchor = captureAnchor();
     root.dataset.mode = tech ? 'tech' : 'calm';
+    layoutPanes();
     restoreAnchor(anchor);
+    measure();
+    pos = posTarget;
     lastBallKey = '';
-    applyLight();
+    kick();
   }
 
   async function setMode(tech, { animate = true } = {}) {
@@ -748,7 +751,7 @@
       if (!idle) return;
       composePlate(n++);
       vctx.clearRect(0, 0, innerWidth, innerHeight);
-      vctx.drawImage(film, 0, 0, film.width, film.height, 0, 0, innerWidth, innerHeight);
+      vctx.drawImage(filmstock, 0, 0, filmstock.width, filmstock.height, 0, 0, innerWidth, innerHeight);
       requestAnimationFrame(hold);
     };
     hold();
@@ -756,7 +759,8 @@
     root.classList.remove('intro');
     clock = performance.now();
     hudShow('Rendering portfolio');
-    await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), wait(700)]);
+    // Hold the plate until the first shot and the fonts are in, but never for long.
+    await Promise.race([Promise.all([document.fonts ? document.fonts.ready : null, film?.ready(0)]), wait(1800)]);
     idle = false;
     await bucketPass({ cover: false, duration: 1100, from: 0, to: 100 });
     hudTask.textContent = 'Render complete';
@@ -768,8 +772,9 @@
   toggle.addEventListener('click', () => setMode(!isTech()));
 
   window.addEventListener('hashchange', () => {
-    const want = location.hash === '#technical';
-    if (want !== isTech()) setMode(want);
+    // Links to shots and sections keep the mode; only #technical or an empty hash sets it.
+    if (location.hash === '#technical') setMode(true);
+    else if (!location.hash) setMode(false);
   });
 
   // Sound preference
@@ -795,7 +800,6 @@
 
   // list is S.projects for the Work grid, S.more for the fan gallery.
   function openPlayer(pi, ci = 0, list = S.projects) {
-    $('[data-reel-video]').pause();
     current = { list, project: pi, clip: ci };
     const p = list[pi];
     $('[data-player-title]').textContent = p.title;
@@ -814,7 +818,6 @@
   }
 
   function openReel() {
-    $('[data-reel-video]').pause();
     current = { reel: true };
     $('[data-player-title]').textContent = 'Showreel';
     $('[data-player-kind]').textContent = S.name;
@@ -854,7 +857,7 @@
     stage.replaceChildren();
     if (current && !current.reel) {
       const id = current.list[current.project].id;
-      const back = current.list === S.projects ? $(`#work-${id} .frame`) : $(`[data-more-id="${id}"]`);
+      const back = current.list === S.projects ? $(`[data-play="${id}"]`) : $(`[data-more-id="${id}"]`);
       back?.focus({ preventScroll: true });
     }
     current = null;
@@ -866,39 +869,64 @@
   });
 
   /* ----------------------------------------------------------------
-     Reel: autoplay muted while on screen, open with sound on click
+     Technical Overview: what the stage shows
      ---------------------------------------------------------------- */
 
-  function wireReel() {
-    const video = $('[data-reel-video]');
-    $('[data-reel-open]').addEventListener('click', openReel);
-    video.addEventListener('play', kick);
-    if (reduceMotion.matches) return;
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !player.open) video.play().catch(() => {});
-      else video.pause();
-    }, { threshold: 0.1 });
-    io.observe(video);
-    player.addEventListener('close', () => {
-      const r = video.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < innerHeight) video.play().catch(() => {});
-    });
+  function renderViews() {
+    const views = [['points', 'Point cloud'], ['id', 'Shot ID'], ['depth', 'Depth'], ['normal', 'Normals'], ['final', 'Final frame']];
+    const host = h('div', { class: 'views', 'data-tech': true, role: 'group', 'aria-label': 'What the stage shows' },
+      views.map(([id, label]) => {
+        const b = h('button', { type: 'button', class: 'views__btn', 'aria-pressed': String(id === view), text: label });
+        b.addEventListener('click', () => {
+          view = id;
+          $$('.views__btn', host).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          kick();
+        });
+        return b;
+      }),
+      h('p', { class: 'views__note', text: 'Depth and normals are estimated from the final frames.' }));
+    stripEl.before(host);
   }
 
-  // Follow spot: the shot crossing the middle of the screen is the lit one.
-  function wireFollowSpot() {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => e.target.classList.toggle('is-lit', e.isIntersecting));
-    }, { rootMargin: '-38% 0px -38% 0px' });
-    $$('.project').forEach((p) => io.observe(p));
-    $('[data-shot-count]').textContent = String(S.projects.length).padStart(2, '0');
+  /* The portraits take the same light. */
+  let lit = null;
+  let portraitsVisible = false;
+  function wirePortraits() {
+    const figs = $$('[data-lit]');
+    if (!figs.length || !window.createLitImages) return;
+    lit = window.createLitImages(figs.map((el) => ({ el, src: `${el.dataset.lit}.webp` })));
+    if (!lit) return;
+    new IntersectionObserver(([e]) => { portraitsVisible = e.isIntersecting; kick(); }).observe($('[data-portraits]'));
+  }
+  function drawPortraits() {
+    if (lit && portraitsVisible) lit.render(light.x, light.y, gelNow.map((c) => Math.pow(c, 2.2)));
   }
 
-  // The bar shows the name only once the hero's own name has scrolled away.
+  // The bar shows the name once the title shot has gone.
   function wireBarName() {
     new IntersectionObserver(([e]) => {
       root.classList.toggle('past-hero', !e.isIntersecting);
-    }, { rootMargin: '-64px 0px 0px 0px' }).observe($('[data-name]'));
+    }, { rootMargin: '-45% 0px 0px 0px' }).observe(scenes[0]);
+  }
+
+  function wireFilm() {
+    scenes = $$('[data-scene]');
+    const list = [{ id: S.hero.plate, crypto: '#8080ff', scene: S.hero.scene, key: 'name' }, ...S.projects.map((p) => ({ ...p, key: p.id }))];
+    try {
+      film = window.createFilm(stageCanvas, list.map((p) => ({
+        plate: plateFor(p.id), id: p.crypto, amb: p.scene.amb, power: p.scene.power, focus: p.scene.focus, pan: p.scene.pan, key: p.scene.key,
+        title: { path: window.TITLES[p.key], box: p.scene.box, boxP: p.scene.boxP, disp: p.scene.disp, color: p.scene.color },
+      })), { still: reduceMotion.matches || !!navigator.connection?.saveData });
+    } catch (e) { console.warn(e); }
+    root.classList.toggle('has-film', !!film);
+    // Losing the GPU drops back to posters with set type.
+    stageCanvas.addEventListener('webglcontextlost', () => { film = null; root.classList.remove('has-film'); });
+    // A click anywhere on a shot plays it.
+    scenes.slice(1).forEach((el, i) => el.addEventListener('click', (e) => {
+      if (isTech() || e.target.closest('a, button, .sheet') || String(getSelection())) return;
+      openPlayer(i, 0);
+    }));
+    $('[data-reel-open]').addEventListener('click', openReel);
   }
 
   /* ---------------------------------------------------------------- */
@@ -911,12 +939,16 @@
   renderAbout();
   renderContact();
   renderExtras();
-  wireReel();
+  renderGels();
+  renderViews();
+  wireFilm();
+  wirePortraits();
   wireBarName();
-  wireFollowSpot();
-  setGel(0, { flick: false });
-  if (isTech()) toggle.setAttribute('aria-pressed', 'true');
-  applyLight();
+  if (isTech()) { toggle.setAttribute('aria-pressed', 'true'); techMix = 1; }
+  layoutPanes();
+  measure();
+  pos = posTarget;
+  document.fonts?.ready.then(() => { layoutPanes(); measure(); });
   kick();
   introRender();
 })();

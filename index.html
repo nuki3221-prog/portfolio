@@ -7,8 +7,9 @@
 <meta name="description" content="Portfolio of Nikita Sanotskyi: level art, VFX and lighting. Houdini, Karma, Unreal Engine.">
 <meta property="og:title" content="Nikita Sanotskyi: Level Artist, VFX, Lighting Artist">
 <meta property="og:description" content="Level art, VFX and lighting. Open the Technical Overview for breakdowns.">
-<meta property="og:image" content="assets/derived/reel_poster.webp">
-<meta name="theme-color" content="#090909">
+<meta property="og:image" content="https://nuki3221-prog.github.io/portfolio/assets/derived/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07070a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +17,7 @@
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="assets/vendor/fontawesome/css/brands.min.css">
-<link rel="stylesheet" href="css/site.css?v=20261217b">
+<link rel="stylesheet" href="css/site.css?v=20261221a">
 <script>
   // Before first paint: open straight into Technical Overview when the link says so,
   // and cover the page for the first-visit bucket render (css hides the cover after 3 s
@@ -60,44 +61,34 @@
 </header>
 
 <main id="top">
-  <section class="stage" aria-labelledby="hero-title" data-stage>
-    <video class="stage__reel" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" data-reel-video></video>
-    <div class="stage__dark" aria-hidden="true"></div>
-    <div class="stage__grid" aria-hidden="true"></div>
+  <!-- The film: a fixed WebGL stage with the hero and the nine shots scrolling over it. -->
+  <div class="film" data-film>
+    <div class="film__bed" aria-hidden="true"><canvas class="film__stage" data-film-stage></canvas></div>
 
-    <div class="stage__inner">
-      <p class="slate">
-        <span class="slate__rec">Reel 2026</span>
-        <span aria-hidden="true" data-timecode>00:00:00:00</span>
-        <span class="slate__beauty">Beauty</span>
-        <span class="slate__tech">Viewport · wireframe</span>
-        <button class="slate__gel" type="button" data-gel aria-label="Swap the gel on the key light"></button>
-      </p>
-      <h1 class="hero__title" id="hero-title">
-        <span class="hero__name" data-name></span>
-        <span class="roles" data-roles></span>
-      </h1>
-      <p class="availability" data-availability></p>
-      <div class="ctas">
-        <button class="btn btn--solid" type="button" data-reel-open><i class="fa-solid fa-play" aria-hidden="true"></i>Watch reel</button>
-        <a class="btn" href="#work"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Work</a>
-        <a class="btn" href="#contact"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>Contact</a>
+    <section class="scene scene--hero" aria-labelledby="hero-title" data-scene>
+      <div class="scene__pane hero" data-pane>
+        <h1 class="hero__title" id="hero-title">
+          <span class="hero__name" data-name></span>
+          <span class="roles" data-roles></span>
+        </h1>
+        <p class="availability" data-availability></p>
+        <div class="ctas">
+          <button class="btn btn--solid" type="button" data-reel-open><i class="fa-solid fa-play" aria-hidden="true"></i>Watch reel</button>
+          <a class="btn" href="#work">See the shots</a>
+          <a class="btn" href="#contact">Contact</a>
+        </div>
+        <p class="hero__hint" data-hint>Move the light. Scroll to walk through the shots.</p>
       </div>
-    </div>
+    </section>
 
-    <div class="gizmo" aria-hidden="true" data-gizmo>
-      <span class="gizmo__label" data-gizmo-label>key_light1</span>
-    </div>
-    <p class="stage__hint" aria-hidden="true" data-hint>You are holding the key light. Move it. Click to swap the gel.</p>
-  </section>
+    <div class="shots" id="work" role="group" aria-label="Work" data-shots></div>
 
-  <section class="intro" aria-label="Summary">
-    <div class="intro__copy">
-      <p class="summary" data-summary></p>
-      <a class="reel__full" data-reel-full target="_blank" rel="noopener"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Full reel on YouTube</a>
-    </div>
-    <ul class="stats" data-stats></ul>
-  </section>
+    <nav class="strip" aria-label="Shots" data-strip>
+      <div class="strip__gels" role="group" aria-label="Colour of the light" data-gels></div>
+      <ol class="strip__clips" data-strip-clips></ol>
+      <span class="strip__head" aria-hidden="true" data-strip-head></span>
+    </nav>
+  </div>
 
   <div class="ticker" role="region" aria-label="Software and tools">
     <div class="ticker__in" data-ticker></div>
@@ -119,21 +110,14 @@
     </section>
   </div>
 
-  <section class="work" id="work" aria-labelledby="work-title">
-    <p class="kicker" aria-hidden="true">Shot list · <span data-shot-count></span> shots</p>
-    <h2 class="t-heading work__title" id="work-title">Work</h2>
-    <div class="projects" data-projects></div>
-  </section>
-
-  <section class="more" id="more" aria-label="More work">
+  <section class="more" id="more" aria-labelledby="more-heading">
+    <h2 class="big-title" id="more-heading">More work</h2>
     <article class="folder">
       <div class="folder__stage">
-        <span class="folder__stamp" data-more-stamp></span>
         <span class="folder__hint">Hover a project to explore</span>
         <div class="folder__layers" data-more-layers></div>
       </div>
       <div class="folder__copy" aria-live="polite" aria-atomic="true">
-        <p class="folder__kicker" data-more-kicker></p>
         <h3 class="folder__title" data-more-title></h3>
         <p class="folder__text" data-more-text></p>
         <ul class="folder__tags" data-more-tags aria-label="Tools used"></ul>
@@ -143,14 +127,18 @@
   </section>
 
   <section class="about" id="about" aria-labelledby="about-title">
-    <h2 class="visually-hidden" id="about-title">About</h2>
+    <div class="about__copy">
+      <h2 class="big-title" id="about-title">About</h2>
+      <p class="summary" data-summary></p>
+      <a class="reel__full" data-reel-full target="_blank" rel="noopener"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Full reel on YouTube</a>
+      <ul class="stats" data-stats></ul>
+    </div>
     <div class="portraits" data-portraits></div>
   </section>
 
   <section class="contact" id="contact" aria-labelledby="contact-title">
     <div class="contact__inner">
       <div class="contact__info">
-        <p class="kicker kicker--ink" aria-hidden="true">Call sheet</p>
         <h2 class="contact__title" id="contact-title">Contact</h2>
         <p class="contact__text" data-contact-text></p>
         <a class="contact__email" data-email><i class="fa-solid fa-envelope" aria-hidden="true"></i><span data-email-text></span></a>
@@ -203,7 +191,9 @@
 
 <audio preload="none" src="assets/derived/pass.mp3" data-pass-sound></audio>
 
-<script src="js/data.js?v=20261217b"></script>
-<script src="js/app.js?v=20261217b"></script>
+<script src="js/data.js?v=20261221a"></script>
+<script src="js/titles.js?v=20261221a"></script>
+<script src="js/film.js?v=20261221a"></script>
+<script src="js/app.js?v=20261221a"></script>
 </body>
 </html>
